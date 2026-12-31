@@ -14,8 +14,8 @@
         <a href="#about">About</a>
     </nav>
     <div class="header-actions">
-        <a class="sign-in-link" href="#sign-in">Sign in</a>
-        <a class="button button-small" href="#get-started">Get started <span aria-hidden="true">↗</span></a>
+        <a class="sign-in-link" href="{{ url_for('auth.login') }}">Sign in</a>
+        <a class="button button-small" href="{{ url_for('auth.login') }}">Get started <span aria-hidden="true">↗</span></a>
     </div>
     <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
         <span></span><span></span>
