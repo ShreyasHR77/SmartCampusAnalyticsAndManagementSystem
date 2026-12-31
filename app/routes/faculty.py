@@ -123,7 +123,7 @@ def dashboard():
         flash("Faculty information could not be loaded. Please refresh.", "error")
     finally:
         cur.close()
-    return render_template("faculty/dashboard.html", data=data)
+    return render_template("faculty_dashboard.html", data=data)
 
 
 @faculty_bp.post("/attendance")
