@@ -6,15 +6,16 @@
 <section class="auth-card portal-card">
 <span class="eyebrow">SECURE CAMPUS ACCESS</span>
 {% if selected_role %}
-<div class="portal-heading"><a class="portal-back" href="{{ url_for('auth.login') }}">← All portals</a><span class="portal-role-tag">{{ 'STUDENT PORTAL' if selected_role == 'student' else 'FACULTY PORTAL' }}</span></div>
-<h1>{{ 'Student sign in.' if selected_role == 'student' else 'Faculty sign in.' }}</h1>
-<p class="auth-subtitle">{{ 'Access your attendance, results and class schedule.' if selected_role == 'student' else 'Manage classes, attendance, assessments and student records.' }}</p>
+<div class="portal-heading"><a class="portal-back" href="{{ url_for('auth.login') }}">← All portals</a><span class="portal-role-tag">{{ selected_role|upper }} PORTAL</span></div>
+<h1>{{ 'Student sign in.' if selected_role == 'student' else ('Faculty sign in.' if selected_role == 'faculty' else 'Administrator sign in.') }}</h1>
+<p class="auth-subtitle">{{ 'Access your attendance, results and class schedule.' if selected_role == 'student' else ('Manage classes, attendance, assessments and student records.' if selected_role == 'faculty' else 'Manage campus users, academic operations and announcements.') }}</p>
 {% else %}
 <h1>Choose your portal.</h1>
 <p class="auth-subtitle">Select the workspace that matches your campus account.</p>
 <div class="portal-choice-grid">
 <a class="portal-choice" href="{{ url_for('auth.login', role='student') }}"><span class="portal-choice-icon">S</span><span><strong>Student login</strong><small>Attendance, results and timetable</small></span><b>→</b></a>
 <a class="portal-choice" href="{{ url_for('auth.login', role='faculty') }}"><span class="portal-choice-icon faculty-icon">F</span><span><strong>Faculty login</strong><small>Classes, attendance and marks</small></span><b>→</b></a>
+<a class="portal-choice" href="{{ url_for('auth.login', role='admin') }}"><span class="portal-choice-icon admin-icon">A</span><span><strong>Admin login</strong><small>Campus administration and management</small></span><b>→</b></a>
 </div>
 {% endif %}
 {% if selected_role %}
@@ -26,8 +27,8 @@
 <div class="form-options"><label class="remember"><input type="checkbox" name="remember"> Remember me</label><a href="#" aria-disabled="true">Forgot password?</a></div>
 <button class="button auth-submit" type="submit">Sign in to {{ selected_role }} portal <span aria-hidden="true">→</span></button>
 </form>
-<a class="button auth-submit google-submit" href="{{ url_for('auth.google_login', role=selected_role) }}">Continue with Google</a>
-<div class="auth-footnote">New to Smart Campus? <a href="{{ url_for('auth.register', role='student') }}">Create a student or faculty account.</a></div>
+{% if selected_role != 'admin' %}<a class="button auth-submit google-submit" href="{{ url_for('auth.google_login', role=selected_role) }}">Continue with Google</a>{% endif %}
+{% if selected_role != 'admin' %}<div class="auth-footnote">New to Smart Campus? <a href="{{ url_for('auth.register', role='student') }}">Create a student or faculty account.</a></div>{% endif %}
 {% endif %}
 <a class="auth-back" href="{{ url_for('main.home') }}">← Back to Smart Campus</a>
 </section>
