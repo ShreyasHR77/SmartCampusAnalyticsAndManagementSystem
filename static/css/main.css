@@ -161,3 +161,50 @@ a { color: inherit; text-decoration: none; }
 .registration-fields h2{margin:0 0 8px;color:var(--navy);font:700 17px var(--font-display)}
 .registration-fields[hidden]{display:none}
 .form-alert.success{border-color:#d5e8dc;background:#f4faf6;color:#32694a}
+
+
+/* Registration form alignment and consistent field sizing */
+.auth-form > label { display:block; }
+.auth-form input[type="text"],
+.auth-form input[type="email"],
+.auth-form input[type="password"],
+.auth-form input[type="tel"],
+.auth-form input[type="number"],
+.auth-form input[type="date"],
+.auth-form select {
+    box-sizing:border-box;
+    display:block;
+    width:100%;
+    min-width:0;
+    min-height:46px;
+    padding:0 13px;
+    border:1px solid #dfe6ed;
+    border-radius:2px;
+    background:#fff;
+    color:var(--ink);
+    font:13px var(--font-body);
+}
+.auth-form input:focus,
+.auth-form select:focus {
+    border-color:#6f91b0;
+    outline:none;
+    box-shadow:0 0 0 3px #edf3f8;
+}
+.auth-form .registration-fields > label {
+    display:block;
+    margin:15px 0 8px;
+    color:#34495d;
+    font-size:11px;
+    font-weight:700;
+}
+.auth-form .registration-fields > input,
+.auth-form .registration-fields > select {
+    margin-bottom:4px;
+}
+.auth-form .registration-fields {
+    width:100%;
+    box-sizing:border-box;
+}
+.auth-form .auth-submit {
+    min-height:48px;
+}
