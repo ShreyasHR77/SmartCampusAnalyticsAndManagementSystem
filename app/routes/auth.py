@@ -1,10 +1,10 @@
 """Email and password authentication routes."""
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
-from flask_login import current_user, login_user, logout_user
+from flask_login import current_user, login_required, login_user, logout_user
 from mysql.connector import Error
 
-from app.auth import CampusUser, bcrypt
+from app.auth import CampusUser
 from app.db import get_db_connection
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -21,7 +21,7 @@ def login():
 
         if not email or not password:
             flash("Enter your email address and password.", "error")
-            return render_template("auth/login.html")
+            return render_template("auth/login.html"), 400
 
         try:
             connection = get_db_connection()
@@ -49,18 +49,13 @@ def login():
 
 
 @auth_bp.get("/dashboard")
-def dashboard():
-    from flask_login import login_required
-    return _dashboard()
-
-
 @login_required
-def _dashboard():
+def dashboard():
     return render_template("auth/dashboard.html")
 
 
 @auth_bp.post("/logout")
+@login_required
 def logout():
-    if current_user.is_authenticated:
-        logout_user()
+    logout_user()
     return redirect(url_for("main.home"))
