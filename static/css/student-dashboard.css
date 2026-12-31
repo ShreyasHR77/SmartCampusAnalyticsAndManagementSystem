@@ -1,0 +1,80 @@
+:root{--sc-ink:#20231f;--sc-muted:#77796f;--sc-line:#e8e5dc;--sc-canvas:#f6f5f0;--sc-yellow:#f2c500;--sc-yellow-soft:#fff7cc;--sc-charcoal:#252720}
+.student-app{min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr);background:var(--sc-canvas);color:var(--sc-ink);font-family:"DM Sans",sans-serif}
+.student-sidebar{position:sticky;top:0;height:100vh;padding:27px 19px 20px;background:var(--sc-charcoal);color:#f7f5ed;display:flex;flex-direction:column}
+.student-brand{display:flex;align-items:center;gap:11px;padding:0 9px;color:#fff;font:800 17px "Manrope",sans-serif;letter-spacing:-.8px}
+.student-brand-mark{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--sc-yellow);color:#24251f;font-size:11px;font-weight:900}
+.brand-period{color:var(--sc-yellow)}
+.sidebar-caption{margin:53px 10px 14px;color:#999b8f;font-size:9px;font-weight:700;letter-spacing:1.5px}
+.student-nav{display:grid;gap:5px}
+.student-nav a{height:43px;padding:0 11px;display:flex;align-items:center;gap:13px;border-radius:5px;color:#c5c5b9;font-size:12px;font-weight:600;transition:.15s}
+.student-nav a:hover{background:#34362e;color:#fff}
+.student-nav a.is-current{background:var(--sc-yellow);color:#24251f}
+.nav-symbol{width:17px;text-align:center;font-size:16px;line-height:1}
+.sidebar-bottom{margin-top:auto}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:17px 8px;border-top:1px solid #414239}
+.user-initial{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#45473d;color:var(--sc-yellow);font-weight:700;font-size:13px}
+.sidebar-user strong,.sidebar-user small{display:block;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-user strong{font-size:11px;color:#f7f5ed}.sidebar-user small{margin-top:4px;color:#a7a89b;font-size:10px}
+.sidebar-signout{width:100%;padding:11px 9px;display:flex;justify-content:space-between;border:1px solid #55574d;border-radius:4px;background:transparent;color:#e3e2d9;font:600 11px "DM Sans",sans-serif;cursor:pointer}
+.sidebar-signout:hover{border-color:var(--sc-yellow);color:var(--sc-yellow)}
+.student-main{min-width:0}
+.student-topbar{height:66px;padding:0 4.5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--sc-line);background:#fff}
+.student-topbar>div:first-child{display:flex;align-items:center;gap:12px}
+.topbar-kicker,.topbar-date{color:#77796f;font-size:10px;font-weight:700;letter-spacing:.7px}
+.topbar-divider{color:#d2cfc4}.topbar-section{color:#282a24;font-size:11px;font-weight:600}
+.student-content{max-width:1500px;margin:0 auto;padding:38px 4.5% 25px}
+.welcome-row{display:flex;justify-content:space-between;align-items:center;gap:25px;margin-bottom:29px}
+.section-kicker{color:#8b7b28;font-size:9px;font-weight:800;letter-spacing:1.3px}
+.welcome-row h1{margin:10px 0 7px;color:#252720;font:800 clamp(26px,3vw,36px)/1.15 "Manrope",sans-serif;letter-spacing:-1.5px}
+.welcome-row p{margin:0;color:var(--sc-muted);font-size:12px}
+.meta-separator{padding:0 5px;color:#c6b75e}
+.welcome-date{min-width:90px;padding:9px 15px;display:flex;align-items:center;gap:10px;border-left:2px solid var(--sc-yellow);color:#7b7b70;font-size:10px}
+.date-day{color:#252720;font:800 29px "Manrope",sans-serif;letter-spacing:-1px}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:17px}
+.summary-card{min-height:137px;padding:17px 18px;background:#fff;border:1px solid var(--sc-line);border-radius:5px}
+.summary-highlight{background:var(--sc-yellow);border-color:var(--sc-yellow)}
+.summary-label{color:#77786d;font-size:9px;font-weight:800;letter-spacing:1px}
+.summary-highlight .summary-label{color:#4c4316}
+.summary-value{margin:14px 0 7px;color:#24251f;font:800 32px/1 "Manrope",sans-serif;letter-spacing:-1.5px}
+.summary-value small{margin-left:2px;font-size:17px}
+.summary-foot{color:#858579;font-size:10px;line-height:1.5}
+.summary-highlight .summary-foot{color:#51491f}
+.mini-progress{height:4px;margin-top:12px;border-radius:5px;background:rgba(55,49,19,.18);overflow:hidden}
+.mini-progress span{height:100%;display:block;border-radius:5px;background:#292a23}
+.dashboard-columns{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(310px,.92fr);gap:14px;margin-bottom:14px}
+.lower-columns{grid-template-columns:1fr 1fr}
+.dashboard-panel{min-width:0;padding:19px 20px 17px;border:1px solid var(--sc-line);border-radius:5px;background:#fff}
+.panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:17px}
+.panel-heading h2{margin:6px 0 0;color:#282a24;font:750 17px "Manrope",sans-serif;letter-spacing:-.5px}
+.panel-count{padding:5px 7px;border:1px solid #ebe8de;border-radius:3px;color:#929186;font-size:8px;font-weight:800;letter-spacing:.7px;white-space:nowrap}
+.table-scroll{overflow-x:auto}.results-table{width:100%;border-collapse:collapse;text-align:left}
+.results-table th{padding:10px 8px;border-bottom:1px solid var(--sc-line);color:#96968a;font-size:8px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
+.results-table td{padding:13px 8px;border-bottom:1px solid #f0eee8;color:#626359;font-size:10px;white-space:nowrap}
+.results-table tr:last-child td{border-bottom:0}.results-table td strong{color:#292b25;font-weight:700}
+.results-table td:first-child strong,.results-table td:first-child small{display:block}
+.results-table td:first-child small{margin-top:4px;color:#99998e;font-size:9px}
+.marks-total{color:#a1a095}.grade-pill{min-width:29px;padding:4px 7px;display:inline-block;border-radius:3px;background:var(--sc-yellow-soft);color:#645313;text-align:center;font-size:9px;font-weight:800}
+.schedule-list{display:grid}.schedule-row{display:flex;gap:13px;padding:12px 0;border-bottom:1px solid #f0eee8}
+.schedule-row:first-child{padding-top:1px}.schedule-row:last-child{border-bottom:0}
+.schedule-day{width:49px;flex:none;color:#9a998e;font-size:8px;font-weight:800;letter-spacing:.6px}
+.schedule-day strong{display:block;margin-top:5px;color:#2d2f28;font-size:11px;letter-spacing:0}
+.schedule-details{min-width:0}.schedule-details strong,.schedule-details span,.schedule-details small{display:block}
+.schedule-details strong{color:#303129;font-size:11px}.schedule-details span{margin-top:4px;color:#77786d;font-size:9px}
+.schedule-details small{margin-top:4px;color:#9a998e;font-size:9px}
+.bulletin-list,.notification-list{display:grid}.bulletin-item,.notification-item{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #f0eee8}
+.bulletin-item:first-child,.notification-item:first-child{padding-top:0}.bulletin-item:last-child,.notification-item:last-child{border-bottom:0}
+.bulletin-mark{width:7px;height:7px;flex:none;margin-top:5px;background:var(--sc-yellow);border-radius:1px}
+.bulletin-item h3{margin:0;color:#2b2d26;font-size:11px;font-weight:700}
+.bulletin-item p,.notification-item p{margin:5px 0;color:#77786e;font-size:10px;line-height:1.65}
+.bulletin-item small,.notification-item small{color:#a09f94;font-size:9px}
+.notification-dot{width:7px;height:7px;flex:none;margin-top:5px;border-radius:50%;background:var(--sc-yellow)}
+.notification-dot.read{background:#d9d8cf}.notification-item strong{color:#2b2d26;font-size:11px}
+.empty-state{min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#77786e}
+.empty-state.compact{min-height:120px}.empty-icon{margin-bottom:10px;color:#b59b16;font-size:23px}
+.empty-state strong{color:#3a3b34;font-size:11px}.empty-state p{max-width:250px;margin:6px 0 0;color:#929187;font-size:10px;line-height:1.6}
+.dashboard-flashes{margin-bottom:17px}.dashboard-flash{padding:10px 13px;border:1px solid #e5dfc7;background:#fff9dc;color:#65551a;font-size:11px;border-radius:4px}
+.student-footer{padding:18px 0 4px;display:flex;justify-content:space-between;gap:15px;color:#a09f94;font-size:9px}
+.student-footer span:first-child{font-weight:800;letter-spacing:1px}.student-footer b{padding:0 4px;color:#c5a300}
+@media(max-width:1100px){.student-app{grid-template-columns:210px minmax(0,1fr)}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-columns{grid-template-columns:1fr}.student-sidebar{padding-left:14px;padding-right:14px}}
+@media(max-width:700px){.student-app{display:block}.student-sidebar{position:relative;height:auto;padding:13px 16px}.student-brand{padding:0}.sidebar-caption,.sidebar-bottom{display:none}.student-nav{margin-top:13px;display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}.student-nav a{height:35px;padding:0 10px;white-space:nowrap;font-size:10px}.nav-symbol{font-size:13px}.student-topbar{height:53px;padding:0 17px}.topbar-kicker{font-size:8px}.topbar-date{font-size:9px}.student-content{padding:25px 16px 18px}.welcome-row h1{font-size:27px}.welcome-date{min-width:70px;padding:7px 10px}.date-day{font-size:24px}.summary-grid{gap:9px}.summary-card{min-height:120px;padding:14px}.summary-value{font-size:28px}.dashboard-panel{padding:16px 13px}.student-footer{flex-direction:column}.results-table th,.results-table td{padding-left:5px;padding-right:5px}}
+@media(max-width:390px){.summary-grid{grid-template-columns:1fr 1fr}.welcome-row{align-items:flex-start}.welcome-date{gap:6px}.welcome-row p{max-width:235px;line-height:1.6}}
