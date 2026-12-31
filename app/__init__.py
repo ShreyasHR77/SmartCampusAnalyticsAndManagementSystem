@@ -6,6 +6,7 @@ from flask_login import LoginManager
 from app.auth import CampusUser, bcrypt
 from app.config import Config
 from app.db import close_db_connection, get_db_connection
+from app.oauth import init_oauth
 from app.routes.auth import auth_bp
 from app.routes.main import main_bp
 
@@ -43,6 +44,7 @@ def create_app(config_class=Config):
     app.config.from_object(config_class)
 
     bcrypt.init_app(app)
+    init_oauth(app)
     login_manager.init_app(app)
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
