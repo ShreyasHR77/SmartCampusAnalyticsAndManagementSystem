@@ -304,7 +304,7 @@ def dashboard():
         cur = conn.cursor(dictionary=True)
         try:
             cur.execute(
-                """SELECT s.student_id, s.roll_number, s.semester, s.admission_year,
+                """SELECT s.student_id, s.roll_number, s.semester, s.admission_year, c.course_id,
                           c.course_name, c.course_code, d.department_name
                    FROM students s
                    JOIN courses c ON c.course_id=s.course_id
@@ -355,7 +355,7 @@ def dashboard():
                 cur.execute(
                     """SELECT tt.day_of_week, tt.start_time, tt.end_time,
                               sub.subject_name, sub.subject_code,
-                              CONCAT(fu.full_name) AS faculty_name,
+                              fu.full_name AS faculty_name,
                               cl.room_number, cl.building
                        FROM timetable tt
                        JOIN subjects sub ON sub.subject_id=tt.subject_id
@@ -366,9 +366,7 @@ def dashboard():
                        ORDER BY FIELD(tt.day_of_week,'Monday','Tuesday','Wednesday',
                                       'Thursday','Friday','Saturday'), tt.start_time
                        LIMIT 12""",
-                    (profile["course_code"] and cur.execute(
-                        "SELECT course_id FROM students WHERE student_id=%s", (student_id,)
-                    ) or None, profile["semester"]),
+                    (profile["course_id"], profile["semester"]),
                 )
                 dashboard_data["timetable"] = cur.fetchall()
 
