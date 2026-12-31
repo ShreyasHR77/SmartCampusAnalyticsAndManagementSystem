@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Campus workspace | Smart Campus{% endblock %}
+{% block content %}
+<header class="site-header">
+    <a class="brand" href="{{ url_for('main.home') }}"><span class="brand-mark">SC</span><span class="brand-name">smartcampus<span>.</span></span></a>
+    <div class="header-actions" style="display:flex">
+        <span class="sign-in-link">{{ current_user.full_name }} · {{ current_user.role|title }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}"><button class="button button-small" type="submit">Sign out</button></form>
+    </div>
+</header>
+<main class="workspace">
+    <span class="eyebrow">CAMPUS WORKSPACE</span>
+    <h1>Welcome, {{ current_user.full_name }}.</h1>
+    <p>Your {{ current_user.role }} workspace is being prepared. Your account is signed in securely.</p>
+</main>
+{% endblock %}
