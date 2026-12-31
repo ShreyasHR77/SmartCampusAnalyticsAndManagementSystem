@@ -44,6 +44,10 @@ def _send_code(email, name, code):
 def google_login():
     if current_user.is_authenticated:
         return redirect(url_for("auth.dashboard"))
+    role = request.args.get("role", "student")
+    if role not in ("student", "faculty"):
+        abort(400)
+    session["login_role"] = role
     if not current_app.config.get("GOOGLE_CLIENT_ID") or not current_app.config.get("GOOGLE_CLIENT_SECRET"):
         flash("Google Sign-In is not configured yet.", "error")
         return redirect(url_for("auth.login"))
@@ -68,8 +72,12 @@ def google_callback():
         cur.execute("SELECT user_id, full_name, email, role, is_active FROM users WHERE email=%s LIMIT 1", (email,))
         row = cur.fetchone()
         cur.close()
+        expected_role = session.pop("login_role", None)
         if not row or not row["is_active"]:
             flash("No active Smart Campus account matches this Google email. Register first or use your campus account.", "error")
+            return redirect(url_for("auth.login"))
+        if expected_role and row["role"] != expected_role:
+            flash(f"This Google account is registered as {row['role']}. Choose the {row['role']} sign-in option.", "error")
             return redirect(url_for("auth.login"))
         login_user(CampusUser(row["user_id"], row["full_name"], row["email"], row["role"], row["is_active"]))
         return redirect(url_for("auth.dashboard"))
@@ -91,6 +99,10 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
+        expected_role = request.form.get("role", "student")
+        if expected_role not in ("student", "faculty"):
+            flash("Choose Student or Faculty sign-in.", "error")
+            return render_template("auth/login.html"), 400
         if not email or not password:
             flash("Enter your email address and password.", "error")
             return render_template("auth/login.html"), 400
@@ -106,6 +118,9 @@ def login():
         if not row or not row["is_active"] or not CampusUser.verify_password(password, row["password_hash"]):
             flash("The email or password is incorrect.", "error")
             return render_template("auth/login.html"), 401
+        if row["role"] != expected_role:
+            flash(f"This account is registered as {row['role']}. Select the matching sign-in option.", "error")
+            return render_template("auth/login.html"), 403
         login_user(CampusUser(row["user_id"], row["full_name"], row["email"], row["role"], row["is_active"]),
                    remember=request.form.get("remember") == "on")
         return redirect(url_for("auth.dashboard"))
@@ -285,8 +300,13 @@ def verify_otp():
 @auth_bp.get("/dashboard")
 @login_required
 def dashboard():
-    """Render the signed-in student's live academic overview."""
+    """Send each account type to its own role-specific workspace."""
     from datetime import date
+
+    if current_user.role == "faculty":
+        return redirect(url_for("faculty.dashboard"))
+    if current_user.role != "student":
+        abort(403)
 
     dashboard_data = {
         "profile": None,
