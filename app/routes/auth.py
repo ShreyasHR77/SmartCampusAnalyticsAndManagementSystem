@@ -312,6 +312,8 @@ def dashboard():
 
     if current_user.role == "faculty":
         return redirect(url_for("faculty.dashboard"))
+    if current_user.role == "admin":
+        return redirect(url_for("admin.dashboard"))
     if current_user.role != "student":
         abort(403)
 
