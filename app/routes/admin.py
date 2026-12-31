@@ -143,7 +143,7 @@ def dashboard():
             return redirect(url_for("admin.dashboard") + "#" + ("students" if action in ("add_student","update_student") else "faculty" if action in ("add_faculty","update_faculty") else "academics"))
 
         data = {"stats": {}, "departments": [], "courses": [], "subjects": [], "faculty": [],
-                "students": [], "assignments": [], "announcements": [], "tables": []}
+                "students": [], "assignments": [], "announcements": [], "tables": [], "table_stats": [], "views": []}
         queries = {
             "departments": "SELECT department_id,department_name,department_code FROM departments ORDER BY department_name",
             "courses": "SELECT c.course_id,c.course_name,c.course_code,c.duration_years,c.department_id,d.department_name FROM courses c JOIN departments d ON d.department_id=c.department_id ORDER BY c.course_name",
@@ -175,6 +175,12 @@ def dashboard():
                        WHERE table_schema=DATABASE() AND table_type='BASE TABLE'
                        ORDER BY table_name""")
         data["tables"] = [row["table_name"] for row in cur.fetchall()]
+        for table_name in data["tables"]:
+            safe_name = table_name.replace(chr(96), chr(96) * 2)
+            cur.execute("SELECT COUNT(*) AS total FROM " + chr(96) + safe_name + chr(96))
+            data["table_stats"].append({"name": table_name, "total": cur.fetchone()["total"]})
+        cur.execute("SELECT table_name FROM information_schema.views WHERE table_schema=DATABASE() ORDER BY table_name")
+        data["views"] = [row["table_name"] for row in cur.fetchall()]
         cur.execute("SELECT DATABASE() AS database_name")
         data["database_name"] = cur.fetchone()["database_name"]
         conn.commit()
