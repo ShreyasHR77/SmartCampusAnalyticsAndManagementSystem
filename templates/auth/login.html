@@ -1,61 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Sign in | Smart Campus{% endblock %}
-{% block head %}
-<style>
-.role-choice{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:21px 0 20px}
-.role-choice button{min-height:46px;border:1px solid #e5e1d6;border-radius:4px;background:#fff;color:#5f6057;font:700 12px "DM Sans",sans-serif;cursor:pointer;transition:.15s}
-.role-choice button[aria-pressed="true"]{border-color:#d6b300;background:#fff7cc;color:#29291f;box-shadow:inset 0 -3px #edc500}
-.role-choice button:hover{border-color:#c9a800}
-.login-role-note{margin:-11px 0 18px;color:#858579;font-size:10px}
-.login-register-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.login-register-links a{padding:11px 7px;border:1px solid #e8e5dc;border-radius:4px;color:#56574d;text-align:center;font-size:10px;font-weight:700}
-.login-register-links a:hover{border-color:#d6b300;background:#fffbea}
-@media(max-width:420px){.login-register-links{grid-template-columns:1fr}}
-</style>
-{% endblock %}
+{% block title %}Campus sign in | Smart Campus{% endblock %}
 {% block content %}
-<main class="auth-shell">
-    <a class="brand auth-brand" href="{{ url_for('main.home') }}"><span class="brand-mark">SC</span><span class="brand-name">smartcampus<span>.</span></span></a>
-    <section class="auth-card">
-        <span class="eyebrow">CAMPUS ACCESS</span>
-        <h1>Welcome back.</h1>
-        <p class="auth-subtitle">Choose your portal, then sign in to continue.</p>
-        {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}{% for category, message in messages %}
-              <div class="form-alert {{ category }}" role="alert">{{ message }}</div>
-          {% endfor %}{% endif %}
-        {% endwith %}
-        <div class="role-choice" role="group" aria-label="Choose sign-in portal">
-            <button type="button" data-role="student" aria-pressed="true">Student portal</button>
-            <button type="button" data-role="faculty" aria-pressed="false">Faculty portal</button>
-        </div>
-        <p class="login-role-note" id="role-note">Sign in to view your classes, attendance and results.</p>
-        <form method="post" action="{{ url_for('auth.login') }}" class="auth-form" id="login-form">
-            <input type="hidden" name="role" id="login-role" value="student">
-            <label for="email">Registered email</label>
-            <input id="email" name="email" type="email" autocomplete="username" placeholder="you@campus.edu" required>
-            <label for="password">Password</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-            <div class="form-options"><label class="remember"><input type="checkbox" name="remember"> Remember me</label><a href="#" aria-disabled="true">Forgot password?</a></div>
-            <button class="button auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
-        </form>
-        <a class="button auth-submit" id="google-login" href="{{ url_for('auth.google_login', role='student') }}">Continue with Google</a>
-        <div class="auth-footnote">New to Smart Campus? Create an account for your campus role.</div>
-        <div class="login-register-links">
-          <a href="{{ url_for('auth.register') }}?role=student">Create student account</a>
-          <a href="{{ url_for('auth.register') }}?role=faculty">Create faculty account</a>
-        </div>
-        <a class="auth-back" href="{{ url_for('main.home') }}">← Back to Smart Campus</a>
-    </section>
-    <p class="auth-copyright">© 2026 Smart Campus Analytics &amp; Management System</p>
+<main class="auth-shell portal-auth">
+<a class="brand auth-brand" href="{{ url_for('main.home') }}"><span class="brand-mark">SC</span><span class="brand-name">smartcampus<span>.</span></span></a>
+<section class="auth-card portal-card">
+<span class="eyebrow">SECURE CAMPUS ACCESS</span>
+{% if selected_role %}
+<div class="portal-heading"><a class="portal-back" href="{{ url_for('auth.login') }}">← All portals</a><span class="portal-role-tag">{{ 'STUDENT PORTAL' if selected_role == 'student' else 'FACULTY PORTAL' }}</span></div>
+<h1>{{ 'Student sign in.' if selected_role == 'student' else 'Faculty sign in.' }}</h1>
+<p class="auth-subtitle">{{ 'Access your attendance, results and class schedule.' if selected_role == 'student' else 'Manage classes, attendance, assessments and student records.' }}</p>
+{% else %}
+<h1>Choose your portal.</h1>
+<p class="auth-subtitle">Select the workspace that matches your campus account.</p>
+<div class="portal-choice-grid">
+<a class="portal-choice" href="{{ url_for('auth.login', role='student') }}"><span class="portal-choice-icon">S</span><span><strong>Student login</strong><small>Attendance, results and timetable</small></span><b>→</b></a>
+<a class="portal-choice" href="{{ url_for('auth.login', role='faculty') }}"><span class="portal-choice-icon faculty-icon">F</span><span><strong>Faculty login</strong><small>Classes, attendance and marks</small></span><b>→</b></a>
+</div>
+{% endif %}
+{% if selected_role %}
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="form-alert {{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endwith %}
+<form method="post" action="{{ url_for('auth.login') }}" class="auth-form">
+<input type="hidden" name="role" value="{{ selected_role }}">
+<label for="email">Registered email address</label><input id="email" name="email" type="email" autocomplete="username" placeholder="you@campus.edu" required>
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+<div class="form-options"><label class="remember"><input type="checkbox" name="remember"> Remember me</label><a href="#" aria-disabled="true">Forgot password?</a></div>
+<button class="button auth-submit" type="submit">Sign in to {{ selected_role }} portal <span aria-hidden="true">→</span></button>
+</form>
+<a class="button auth-submit google-submit" href="{{ url_for('auth.google_login', role=selected_role) }}">Continue with Google</a>
+<div class="auth-footnote">New to Smart Campus? <a href="{{ url_for('auth.register') }}">Create a student or faculty account.</a></div>
+{% endif %}
+<a class="auth-back" href="{{ url_for('main.home') }}">← Back to Smart Campus</a>
+</section>
+<p class="auth-copyright">© 2026 Smart Campus Analytics &amp; Management System</p>
 </main>
-<script>
-(() => {
- const buttons=[...document.querySelectorAll('[data-role]')],hidden=document.getElementById('login-role'),note=document.getElementById('role-note'),google=document.getElementById('google-login');
- const messages={student:'Sign in to view your classes, attendance and results.',faculty:'Sign in to manage your assigned classes, attendance and marks.'};
- function choose(role){hidden.value=role;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===role)));note.textContent=messages[role];google.href='{{ url_for("auth.google_login") }}?role='+role;}
- buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.role)));
- const initial=new URLSearchParams(location.search).get('role');if(initial==='faculty')choose('faculty');
-})();
-</script>
 {% endblock %}
