@@ -184,6 +184,64 @@ def save_attendance():
     return redirect(url_for("faculty.dashboard"))
 
 
+@faculty_bp.route("/attendance/<int:session_id>", methods=["GET", "POST"])
+@faculty_required
+def edit_attendance(session_id):
+    conn = get_db_connection()
+    cur = conn.cursor(dictionary=True)
+    try:
+        fid = _faculty_id(cur)
+        cur.execute(
+            """SELECT ats.session_id, ats.session_date, ats.topic, ats.subject_id,
+                      sub.subject_name, sub.subject_code
+               FROM attendance_sessions ats
+               JOIN subjects sub ON sub.subject_id=ats.subject_id
+               WHERE ats.session_id=%s AND ats.faculty_id=%s LIMIT 1""",
+            (session_id, fid),
+        )
+        session_row = cur.fetchone()
+        if not session_row:
+            abort(404)
+        if request.method == "POST":
+            cur.execute(
+                "SELECT attendance_id, student_id FROM attendance_records WHERE session_id=%s",
+                (session_id,),
+            )
+            records = cur.fetchall()
+            valid_statuses = {"present", "absent", "late", "excused"}
+            for record in records:
+                status = request.form.get(f"status_{record['student_id']}", "")
+                if status not in valid_statuses:
+                    continue
+                cur.execute(
+                    "UPDATE attendance_records SET status=%s, marked_at=CURRENT_TIMESTAMP WHERE attendance_id=%s AND session_id=%s",
+                    (status, record["attendance_id"], session_id),
+                )
+            topic = request.form.get("topic", "").strip()[:200] or None
+            cur.execute("UPDATE attendance_sessions SET topic=%s WHERE session_id=%s AND faculty_id=%s", (topic, session_id, fid))
+            conn.commit()
+            flash("Attendance changes saved.", "success")
+            return redirect(url_for("faculty.dashboard"))
+        cur.execute(
+            """SELECT ar.student_id, ar.status, s.roll_number, u.full_name
+               FROM attendance_records ar
+               JOIN students s ON s.student_id=ar.student_id
+               JOIN users u ON u.user_id=s.user_id
+               WHERE ar.session_id=%s ORDER BY s.roll_number""",
+            (session_id,),
+        )
+        students = cur.fetchall()
+        conn.commit()
+        return render_template("faculty/attendance_edit.html", session=session_row, students=students)
+    except Error:
+        conn.rollback()
+        current_app.logger.exception("Faculty attendance edit failed")
+        flash("Attendance could not be updated. Please try again.", "error")
+        return redirect(url_for("faculty.dashboard"))
+    finally:
+        cur.close()
+
+
 @faculty_bp.post("/marks")
 @faculty_required
 def save_marks():
