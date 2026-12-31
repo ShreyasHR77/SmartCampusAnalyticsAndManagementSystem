@@ -6,5 +6,6 @@
 <p class="auth-subtitle">Enter the six-digit code sent to <strong>{{ email }}</strong>. It expires in 10 minutes.</p>
 {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="form-alert {{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endwith %}
 <form method="post" class="auth-form"><label for="otp">Verification code</label><input id="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" autocomplete="one-time-code" required><button class="button auth-submit" type="submit">Verify email →</button></form>
+<form method="post" action="{{ url_for('auth.resend_otp') }}" class="auth-form" style="margin-top:16px"><button class="button auth-submit" type="submit">Resend verification code</button></form>
 <a class="auth-back" href="{{ url_for('auth.register') }}">← Back to registration</a></section></main>
 {% endblock %}
