@@ -108,7 +108,7 @@ def login():
             return render_template("auth/login.html", selected_role=selected_role), 400
         if not email or not password:
             flash("Enter your email address and password.", "error")
-            return render_template("auth/login.html"), 400
+            return render_template("auth/login.html", selected_role=selected_role), 400
         try:
             conn = get_db_connection()
             cur = conn.cursor(dictionary=True)
@@ -134,6 +134,9 @@ def login():
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("auth.dashboard"))
+    selected_role = request.values.get("role", "student")
+    if selected_role not in ("student", "faculty"):
+        selected_role = "student"
     conn = get_db_connection()
     cur = conn.cursor(dictionary=True)
     cur.execute("SELECT course_id, course_name, course_code, department_id FROM courses ORDER BY course_name")
@@ -152,7 +155,7 @@ def register():
         phone = request.form.get("phone", "").strip() or None
         if not 2 <= len(name) <= 100 or len(password) < 10 or role not in ("student", "faculty"):
             flash("Enter valid details. Password must be at least 10 characters. Admin registration is not public.", "error")
-            return render_template("auth/register.html", courses=courses, departments=departments), 400
+            return render_template("auth/register.html", courses=courses, departments=departments, selected_role=selected_role), 400
         try:
             email = validate_email(email, check_deliverability=False).normalized
         except EmailNotValidError:
