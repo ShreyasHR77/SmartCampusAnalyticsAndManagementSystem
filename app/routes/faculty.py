@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 from functools import wraps
+import math
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -92,6 +93,12 @@ def dashboard():
                 (subject["subject_id"], subject["course_id"], subject["semester"]),
             )
             subject["exams"] = cur.fetchall()
+            for exam in subject["exams"]:
+                cur.execute(
+                    "SELECT student_id, marks_obtained, grade FROM exam_results WHERE exam_subject_id=%s",
+                    (exam["exam_subject_id"],),
+                )
+                exam["results"] = {row["student_id"]: row for row in cur.fetchall()}
         data["subjects"] = subjects
         data["students_count"] = sum(s["student_count"] for s in subjects)
         cur.execute("SELECT COUNT(*) AS total FROM attendance_sessions WHERE faculty_id=%s", (fid,))
@@ -208,7 +215,7 @@ def save_marks():
                WHERE student_id=%s AND course_id=%s AND semester=%s LIMIT 1""",
             (student_id, exam["course_id"], exam["semester"]),
         )
-        if not cur.fetchone() or marks < 0 or marks > float(exam["max_marks"]):
+        if not cur.fetchone() or not math.isfinite(marks) or marks < 0 or marks > float(exam["max_marks"]):
             flash(f"Marks must be between 0 and {exam['max_marks']}.", "error")
             return redirect(url_for("faculty.dashboard"))
         percent = 100 * marks / float(exam["max_marks"])
