@@ -354,7 +354,8 @@ def dashboard():
                 dashboard_data["recent_results"] = cur.fetchall()
 
                 cur.execute(
-                    """SELECT tt.day_of_week, tt.start_time, tt.end_time,
+                    """SELECT tt.day_of_week, DATE_FORMAT(tt.start_time,'%h:%i %p') AS start_label,
+                              DATE_FORMAT(tt.end_time,'%h:%i %p') AS end_label,
                               sub.subject_name, sub.subject_code,
                               fu.full_name AS faculty_name,
                               cl.room_number, cl.building
