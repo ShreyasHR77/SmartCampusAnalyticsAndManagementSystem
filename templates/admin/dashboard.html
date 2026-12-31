@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Administration | Smart Campus{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="admin-app">
+<aside class="admin-sidebar"><a class="admin-brand" href="{{ url_for('main.home') }}"><span>SC</span> smartcampus<span class="period">.</span></a><div class="admin-label">CAMPUS CONTROL</div><nav><a class="active" href="#overview">▦ Overview</a><a href="#assignments">▤ Faculty assignments</a><a href="#announcements">◉ Announcements</a></nav><div class="admin-side-bottom"><div class="admin-user"><b>{{ current_user.full_name[:1]|upper }}</b><span><strong>{{ current_user.full_name }}</strong><small>Administrator</small></span></div><form method="post" action="{{ url_for('auth.logout') }}"><button>Sign out ↗</button></form></div></aside>
+<main class="admin-main" id="overview"><header class="admin-topbar"><span>SMART CAMPUS <i>/</i> ADMINISTRATION</span><span>CONTROL CENTRE · 2026–27</span></header><div class="admin-content">
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="admin-flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+<section class="admin-welcome"><div><small>INSTITUTION OVERVIEW</small><h1>Campus at a glance.</h1><p>Manage academic operations, teaching allocations and campus communication.</p></div><span class="admin-stamp">ADMIN<br>WORKSPACE</span></section>
+<section class="admin-stats">
+{% for key,label in [('students','STUDENTS'),('faculty','FACULTY'),('courses','COURSES'),('subjects','SUBJECTS'),('departments','DEPARTMENTS'),('sessions','ATTENDANCE SESSIONS')] %}
+<article><small>{{ label }}</small><strong>{{ data.stats.get(key,0) }}</strong><span>Registered in campus database</span></article>
+{% endfor %}
+</section>
+<div class="admin-columns">
+<section class="admin-panel" id="assignments"><div class="admin-kicker">TEACHING OPERATIONS</div><h2>Assign subjects to faculty</h2><p class="admin-description">Faculty can record attendance and marks only for subjects assigned here.</p>
+<form method="post" class="admin-form"><input type="hidden" name="action" value="assign_subject"><label>Faculty member<select name="faculty_id" required><option value="">Select faculty</option>{% for f in data.faculty %}<option value="{{ f.faculty_id }}">{{ f.full_name }} · {{ f.employee_code }}</option>{% endfor %}</select></label><label>Subject<select name="subject_id" required><option value="">Select subject</option>{% for s in data.subjects %}<option value="{{ s.subject_id }}">{{ s.subject_code }} · {{ s.subject_name }} (Sem {{ s.semester }})</option>{% endfor %}</select></label><label>Academic year<input name="academic_year" value="2026-2027" pattern="[0-9]{4}-[0-9]{4}" required></label><button type="submit">Save assignment <span>→</span></button></form>
+<div class="admin-subhead"><h3>Current assignments</h3><span>{{ data.assignments|length }} TOTAL</span></div>
+<div class="admin-table-wrap"><table><thead><tr><th>FACULTY</th><th>SUBJECT</th><th>ACADEMIC YEAR</th></tr></thead><tbody>{% for a in data.assignments %}<tr><td><strong>{{ a.full_name }}</strong><small>{{ a.employee_code }}</small></td><td>{{ a.subject_name }}<small>{{ a.subject_code }}</small></td><td>{{ a.academic_year }}</td></tr>{% else %}<tr><td colspan="3">No faculty assignments yet.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="admin-panel" id="announcements"><div class="admin-kicker">CAMPUS COMMUNICATION</div><h2>Publish an announcement</h2><p class="admin-description">Share updates with the entire campus or a specific portal.</p>
+<form method="post" class="admin-form"><input type="hidden" name="action" value="publish_announcement"><label>Announcement title<input name="title" maxlength="150" placeholder="e.g. Semester examination schedule" required></label><label>Message<textarea name="message" rows="4" placeholder="Write the campus update..." required></textarea></label><label>Visible to<select name="audience"><option value="all">Everyone</option><option value="students">Students only</option><option value="faculty">Faculty only</option></select></label><button type="submit">Publish update <span>→</span></button></form>
+<div class="admin-subhead"><h3>Recent announcements</h3></div>
+{% for a in data.announcements %}<article class="admin-announcement"><div><strong>{{ a.title }}</strong><span>{{ a.audience|upper }} · {{ a.published_at.strftime('%d %b %Y') if a.published_at else '' }}</span></div><p>{{ a.message }}</p></article>{% else %}<p class="admin-empty">No announcements published yet.</p>{% endfor %}
+</section></div>
+<footer class="admin-footer">SMART CAMPUS · ADMINISTRATION <span>Changes are recorded in the campus database.</span></footer>
+</div></main></div>
+{% endblock %}
