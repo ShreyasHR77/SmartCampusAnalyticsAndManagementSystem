@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Faculty workspace | Smart Campus{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/faculty-dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="faculty-app">
+<aside class="faculty-sidebar">
+<a class="faculty-brand" href="{{ url_for('main.home') }}"><span class="faculty-mark">SC</span><span>smartcampus<span>.</span></span></a>
+<div class="faculty-side-label">FACULTY PORTAL</div>
+<nav class="faculty-nav"><a class="active" href="#overview">▦ <span>Overview</span></a><a href="#teaching">▤ <span>My subjects</span></a><a href="#attendance">◷ <span>Attendance</span></a><a href="#marks">✎ <span>Marks entry</span></a><a href="#activity">◉ <span>Recent activity</span></a></nav>
+<div class="faculty-side-bottom"><div class="faculty-user"><span class="faculty-avatar">{{ current_user.full_name[:1]|upper }}</span><span><strong>{{ current_user.full_name }}</strong><small>{{ data.profile.designation if data.profile else 'Faculty member' }}</small></span></div><form method="post" action="{{ url_for('auth.logout') }}"><button class="faculty-logout">Sign out <span>↗</span></button></form></div>
+</aside>
+<main class="faculty-main" id="overview">
+<header class="faculty-topbar"><span>ACADEMIC YEAR 2026–27 <i>/</i> Faculty workspace</span><span>{{ data.today.strftime('%A, %d %B %Y') }}</span></header>
+<div class="faculty-content">
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="faculty-flashes">{% for category,message in messages %}<div class="faculty-flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<section class="faculty-welcome"><div><div class="faculty-eyebrow">YOUR TEACHING DESK</div><h1>Good morning, {{ current_user.full_name.split()[0] }}.</h1><p>{{ data.profile.designation if data.profile else 'Faculty' }} <b>·</b> {{ data.profile.department_name if data.profile else 'Department' }} <b>·</b> Employee ID {{ data.profile.employee_code if data.profile else '—' }}</p></div><div class="faculty-welcome-tag"><span>FACULTY</span><strong>Workspace</strong></div></section>
+<section class="faculty-stats"><article class="faculty-stat stat-yellow"><small>ASSIGNED SUBJECTS</small><strong>{{ data.subjects|length }}</strong><span>Subjects this semester</span></article><article class="faculty-stat"><small>STUDENTS IN CLASSES</small><strong>{{ data.students_count }}</strong><span>Across your assigned classes</span></article><article class="faculty-stat"><small>ATTENDANCE SESSIONS</small><strong>{{ data.sessions_count }}</strong><span>Sessions recorded by you</span></article></section>
+<section id="teaching" class="faculty-section-head"><div><div class="faculty-eyebrow">TEACHING RESPONSIBILITIES</div><h2>My subjects</h2></div><span>{{ data.subjects|length }} ASSIGNED</span></section>
+{% if data.subjects %}
+<div class="faculty-subject-grid">
+{% for subject in data.subjects %}
+<article class="faculty-subject-card">
+<div class="subject-card-head"><div><span class="subject-code">{{ subject.subject_code }} · SEM {{ subject.semester }}</span><h3>{{ subject.subject_name }}</h3><p>{{ subject.course_name }} ({{ subject.course_code }})</p></div><span class="subject-student-count">{{ subject.students|length }}<small>STUDENTS</small></span></div>
+<div class="subject-card-body" id="attendance">
+<div class="faculty-action-title"><div><span class="faculty-eyebrow">CLASS REGISTER</span><h4>Record attendance</h4></div><span class="small-count">{{ subject.students|length }} ENROLLED</span></div>
+{% if subject.students %}
+<form method="post" action="{{ url_for('faculty.save_attendance') }}" class="attendance-form">
+<input type="hidden" name="subject_id" value="{{ subject.subject_id }}">
+<div class="attendance-meta"><label>Class date<input type="date" name="session_date" value="{{ data.today.isoformat() }}" required></label><label>Topic covered<input type="text" name="topic" maxlength="200" placeholder="Optional lesson topic"></label></div>
+<div class="faculty-roster">{% for student in subject.students %}<div class="roster-row"><span><strong>{{ student.full_name }}</strong><small>{{ student.roll_number }}</small></span><select name="status_{{ student.student_id }}" aria-label="Attendance for {{ student.full_name }}"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="excused">Excused</option></select></div>{% endfor %}</div>
+<button class="faculty-primary" type="submit">Save attendance <span>→</span></button>
+</form>
+{% else %}<p class="faculty-empty-inline">No students are enrolled in this subject and semester yet.</p>{% endif %}
+</div>
+<div class="subject-card-body marks-body" id="marks">
+<div class="faculty-action-title"><div><span class="faculty-eyebrow">ASSESSMENT</span><h4>Enter or update marks</h4></div></div>
+{% if subject.exams and subject.students %}
+<div class="marks-entry-list">
+{% for exam in subject.exams %}
+<div class="exam-entry"><div class="exam-entry-head"><strong>{{ exam.exam_name }}</strong><span>MAX {{ exam.max_marks }}</span></div>
+{% for student in subject.students %}
+<form method="post" action="{{ url_for('faculty.save_marks') }}" class="marks-entry-form">
+<input type="hidden" name="exam_subject_id" value="{{ exam.exam_subject_id }}"><input type="hidden" name="student_id" value="{{ student.student_id }}">
+<span>{{ student.full_name }}<small>{{ student.roll_number }}</small></span><input type="number" name="marks" min="0" max="{{ exam.max_marks }}" step="0.5" placeholder=" / {{ exam.max_marks }}" required aria-label="Marks for {{ student.full_name }}"><button type="submit" title="Save marks" aria-label="Save marks for {{ student.full_name }}">Save</button>
+</form>
+{% endfor %}</div>
+{% endfor %}
+</div>
+{% elif not subject.students %}<p class="faculty-empty-inline">Student list is empty.</p>{% else %}<p class="faculty-empty-inline">No examination has been scheduled for this subject yet.</p>{% endif %}
+</div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="faculty-empty-panel"><strong>No subjects assigned yet</strong><p>Your administrator needs to assign subjects to your faculty account before attendance and marks entry become available.</p></div>
+{% endif %}
+<div class="faculty-bottom-grid" id="activity">
+<section class="faculty-panel"><div class="faculty-panel-heading"><div><span class="faculty-eyebrow">CLASSROOM RECORD</span><h2>Recent attendance sessions</h2></div></div>
+{% if data.recent_sessions %}<div class="faculty-recent-list">{% for item in data.recent_sessions %}<div class="faculty-recent-row"><span class="recent-date">{{ item.session_date.strftime('%d %b') }}</span><span><strong>{{ item.subject_name }}</strong><small>{{ item.topic or 'Class session' }}</small></span><em>{{ item.marked_count }} marked</em></div>{% endfor %}</div>{% else %}<p class="faculty-empty-inline">Attendance sessions you record will appear here.</p>{% endif %}</section>
+<section class="faculty-panel"><div class="faculty-panel-heading"><div><span class="faculty-eyebrow">CAMPUS UPDATES</span><h2>Announcements</h2></div></div>
+{% if data.announcements %}{% for item in data.announcements %}<article class="faculty-announcement"><strong>{{ item.title }}</strong><p>{{ item.message }}</p><small>{{ item.published_at.strftime('%d %b %Y') if item.published_at else '' }}</small></article>{% endfor %}{% else %}<p class="faculty-empty-inline">No faculty announcements right now.</p>{% endif %}</section>
+</div>
+<footer class="faculty-footer"><span>SMART CAMPUS <b>·</b> FACULTY PORTAL</span><span>Academic records are managed by authorized faculty.</span></footer>
+</div></main></div>
+{% endblock %}
