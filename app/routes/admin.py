@@ -25,6 +25,11 @@ def _clean(value, limit=100):
     return (value or "").strip()[:limit]
 
 
+def _metadata_values(rows):
+    """Return the first column regardless of MySQL's metadata column casing."""
+    return [next(iter(row.values())) for row in rows]
+
+
 def _new_account(cur, name, email, role, department_id=None):
     email = _clean(email, 150).lower()
     name = _clean(name)
@@ -132,7 +137,7 @@ def dashboard():
             except ValueError as exc:
                 conn.rollback()
                 flash(str(exc), "error")
-            except Error as exc:
+            except Error:
                 conn.rollback()
                 current_app.logger.exception("Admin action failed")
                 flash("Could not save the change. Check for duplicate email, roll number, employee code or department/course code.", "error")
@@ -167,16 +172,16 @@ def dashboard():
         for key, query in counts.items():
             cur.execute(query)
             data["stats"][key] = cur.fetchone()["n"]
-        cur.execute("""SELECT table_name FROM information_schema.tables
+        cur.execute("""SELECT TABLE_NAME FROM information_schema.tables
                        WHERE table_schema=DATABASE() AND table_type='BASE TABLE'
-                       ORDER BY table_name""")
-        data["tables"] = [row["table_name"] for row in cur.fetchall()]
+                       ORDER BY TABLE_NAME""")
+        data["tables"] = _metadata_values(cur.fetchall())
         for table_name in data["tables"]:
             safe_name = table_name.replace(chr(96), chr(96) * 2)
             cur.execute("SELECT COUNT(*) AS total FROM " + chr(96) + safe_name + chr(96))
             data["table_stats"].append({"name": table_name, "total": cur.fetchone()["total"]})
-        cur.execute("SELECT table_name FROM information_schema.views WHERE table_schema=DATABASE() ORDER BY table_name")
-        data["views"] = [row["table_name"] for row in cur.fetchall()]
+        cur.execute("SELECT TABLE_NAME FROM information_schema.views WHERE table_schema=DATABASE() ORDER BY TABLE_NAME")
+        data["views"] = _metadata_values(cur.fetchall())
         cur.execute("SELECT DATABASE() AS database_name")
         data["database_name"] = cur.fetchone()["database_name"]
         conn.commit()
