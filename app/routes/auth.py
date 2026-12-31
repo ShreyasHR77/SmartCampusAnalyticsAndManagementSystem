@@ -45,7 +45,7 @@ def google_login():
     if current_user.is_authenticated:
         return redirect(url_for("auth.dashboard"))
     role = request.args.get("role", "student")
-    if role not in ("student", "faculty"):
+    if role not in ("student", "faculty", "admin"):
         abort(400)
     session["login_role"] = role
     if not current_app.config.get("GOOGLE_CLIENT_ID") or not current_app.config.get("GOOGLE_CLIENT_SECRET"):
@@ -97,14 +97,14 @@ def login():
     if current_user.is_authenticated:
         return redirect(url_for("auth.dashboard"))
     selected_role = request.args.get("role")
-    if selected_role not in ("student", "faculty"):
+    if selected_role not in ("student", "faculty", "admin"):
         selected_role = None
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
         expected_role = request.form.get("role", selected_role or "student")
-        if expected_role not in ("student", "faculty"):
-            flash("Choose Student or Faculty sign-in.", "error")
+        if expected_role not in ("student", "faculty", "admin"):
+            flash("Choose a valid campus portal.", "error")
             return render_template("auth/login.html", selected_role=None), 400
         selected_role = expected_role
         if not email or not password:
