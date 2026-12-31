@@ -8,6 +8,9 @@ import requests
 from email_validator import EmailNotValidError, validate_email
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
+from authlib.integrations.base_client.errors import OAuthError
+
+from app.oauth import google
 from mysql.connector import Error
 
 from app.auth import CampusUser, bcrypt
@@ -36,6 +39,48 @@ def _send_code(email, name, code):
     )
     response.raise_for_status()
 
+
+@auth_bp.get("/google")
+def google_login():
+    if current_user.is_authenticated:
+        return redirect(url_for("auth.dashboard"))
+    if not current_app.config.get("GOOGLE_CLIENT_ID") or not current_app.config.get("GOOGLE_CLIENT_SECRET"):
+        flash("Google Sign-In is not configured yet.", "error")
+        return redirect(url_for("auth.login"))
+    return google.authorize_redirect(url_for("auth.google_callback", _external=True))
+
+
+@auth_bp.get("/google/callback")
+def google_callback():
+    if current_user.is_authenticated:
+        return redirect(url_for("auth.dashboard"))
+    try:
+        token = google.authorize_access_token()
+        user_info = token.get("userinfo") or google.userinfo()
+        email = (user_info.get("email") or "").strip().lower()
+        if not email or user_info.get("email_verified") is not True:
+            flash("Google did not provide a verified email address.", "error")
+            return redirect(url_for("auth.login"))
+        conn = get_db_connection()
+        cur = conn.cursor(dictionary=True)
+        cur.execute("SELECT user_id, full_name, email, role, is_active FROM users WHERE email=%s LIMIT 1", (email,))
+        row = cur.fetchone()
+        cur.close()
+        if not row or not row["is_active"]:
+            flash("No active Smart Campus account matches this Google email. Register first or use your campus account.", "error")
+            return redirect(url_for("auth.login"))
+        login_user(CampusUser(row["user_id"], row["full_name"], row["email"], row["role"], row["is_active"]))
+        return redirect(url_for("auth.dashboard"))
+    except OAuthError:
+        current_app.logger.warning("Google OAuth authorization failed.")
+        flash("Google Sign-In could not be completed. Please try again.", "error")
+    except Error:
+        current_app.logger.exception("Database error during Google Sign-In.")
+        flash("Campus account service is unavailable. Please try again.", "error")
+    except Exception:
+        current_app.logger.exception("Unexpected Google Sign-In error.")
+        flash("Google Sign-In is temporarily unavailable. Please try again.", "error")
+    return redirect(url_for("auth.login"))
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
