@@ -116,3 +116,7 @@
 .marks-entry input{padding:7px}.marks-entry button{padding:8px 5px;border:0;border-radius:3px;background:#282a23;color:#f4d64d;font-size:9px;font-weight:700;cursor:pointer}
 .empty-inline{color:#89897e;font-size:10px}
 @media(max-width:650px){.management-meta{grid-template-columns:1fr}.marks-entry{grid-template-columns:minmax(100px,1fr) 75px 48px}.management-card summary{align-items:flex-start}.exam-heading{flex-direction:column;gap:4px}}
+
+.faculty-recent-row{grid-template-columns:48px minmax(0,1fr) auto auto}
+.faculty-edit-link{padding:5px 7px;border:1px solid #e7e3d7;border-radius:3px;color:#806c10;font-size:8px;font-weight:800}
+.faculty-edit-link:hover{border-color:#d3b000;background:#fff7cc}
