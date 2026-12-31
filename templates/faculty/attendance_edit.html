@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Edit attendance | Smart Campus{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/faculty-dashboard.css') }}">{% endblock %}
+{% block content %}
+<main class="faculty-content attendance-edit-page">
+<a class="attendance-back-link" href="{{ url_for('faculty.dashboard') }}">← Back to faculty workspace</a>
+<section class="faculty-panel attendance-edit-panel">
+<div class="faculty-eyebrow">FACULTY RECORD MANAGEMENT</div>
+<h1>Edit attendance</h1>
+<p class="attendance-session-meta"><strong>{{ session.subject_name }}</strong> · {{ session.subject_code }} · {{ session.session_date.strftime('%d %B %Y') }}</p>
+<form method="post" action="{{ url_for('faculty.edit_attendance', session_id=session.session_id) }}">
+<label class="attendance-topic-label">Class topic<input type="text" name="topic" maxlength="200" value="{{ session.topic or '' }}" placeholder="Optional lesson topic"></label>
+<div class="faculty-roster attendance-edit-roster">
+{% for student in students %}
+<div class="roster-row"><span><strong>{{ student.full_name }}</strong><small>{{ student.roll_number }}</small></span>
+<select name="status_{{ student.student_id }}" aria-label="Attendance for {{ student.full_name }}">
+<option value="present" {% if student.status == 'present' %}selected{% endif %}>Present</option>
+<option value="absent" {% if student.status == 'absent' %}selected{% endif %}>Absent</option>
+<option value="late" {% if student.status == 'late' %}selected{% endif %}>Late</option>
+<option value="excused" {% if student.status == 'excused' %}selected{% endif %}>Excused</option>
+</select></div>
+{% else %}<p class="faculty-empty-inline">No attendance records were found for this session.</p>{% endfor %}
+</div>
+<button class="faculty-primary" type="submit">Save attendance changes <span>→</span></button>
+</form>
+</section>
+</main>
+<style>
+.attendance-edit-page{max-width:760px;margin:0 auto;padding-top:42px}
+.attendance-back-link{display:inline-block;margin-bottom:15px;color:#806c10;font-size:11px;font-weight:700}
+.attendance-edit-panel{padding:26px}
+.attendance-edit-panel h1{margin:7px 0;font:800 27px Manrope,sans-serif}
+.attendance-session-meta{margin:0 0 20px;color:#77796f;font-size:11px}
+.attendance-topic-label{display:block;margin-bottom:15px;color:#77796f;font-size:10px;font-weight:700}
+.attendance-topic-label input{display:block;width:100%;height:38px;margin-top:6px;padding:0 10px;border:1px solid #e5e2d8;border-radius:3px;font:11px "DM Sans",sans-serif}
+.attendance-edit-roster{max-height:none}
+.attendance-edit-roster .roster-row{min-height:52px}
+@media(max-width:600px){.attendance-edit-page{padding:22px 14px}.attendance-edit-panel{padding:17px}}
+</style>
+{% endblock %}
