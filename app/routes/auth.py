@@ -96,13 +96,13 @@ def google_callback():
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("auth.dashboard"))
-    selected_role = request.args.get("role", "student")
+    selected_role = request.args.get("role")
     if selected_role not in ("student", "faculty"):
-        selected_role = "student"
+        selected_role = None
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        expected_role = request.form.get("role", selected_role)
+        expected_role = request.form.get("role", selected_role or "student")
         if expected_role not in ("student", "faculty"):
             flash("Choose Student or Faculty sign-in.", "error")
             return render_template("auth/login.html", selected_role=selected_role), 400
