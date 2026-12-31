@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import requests
 from email_validator import EmailNotValidError, validate_email
-from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from authlib.integrations.base_client.errors import OAuthError
 
@@ -50,7 +50,7 @@ def google_login():
     session["login_role"] = role
     if not current_app.config.get("GOOGLE_CLIENT_ID") or not current_app.config.get("GOOGLE_CLIENT_SECRET"):
         flash("Google Sign-In is not configured yet.", "error")
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("auth.login", role=role))
     google_client = google.create_client("google")
     return google_client.authorize_redirect(url_for("auth.google_callback", _external=True))
 
@@ -66,7 +66,7 @@ def google_callback():
         email = (user_info.get("email") or "").strip().lower()
         if not email or user_info.get("email_verified") is not True:
             flash("Google did not provide a verified email address.", "error")
-            return redirect(url_for("auth.login"))
+            return redirect(url_for("auth.login", role=session.get("login_role", "student")))
         conn = get_db_connection()
         cur = conn.cursor(dictionary=True)
         cur.execute("SELECT user_id, full_name, email, role, is_active FROM users WHERE email=%s LIMIT 1", (email,))
@@ -75,7 +75,7 @@ def google_callback():
         expected_role = session.pop("login_role", None)
         if not row or not row["is_active"]:
             flash("No active Smart Campus account matches this Google email. Register first or use your campus account.", "error")
-            return redirect(url_for("auth.login"))
+            return redirect(url_for("auth.login", role=expected_role or "student"))
         if expected_role and row["role"] != expected_role:
             flash(f"This Google account is registered as {row['role']}. Choose the {row['role']} sign-in option.", "error")
             return redirect(url_for("auth.login"))
@@ -96,13 +96,16 @@ def google_callback():
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("auth.dashboard"))
+    selected_role = request.args.get("role", "student")
+    if selected_role not in ("student", "faculty"):
+        selected_role = "student"
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        expected_role = request.form.get("role", "student")
+        expected_role = request.form.get("role", selected_role)
         if expected_role not in ("student", "faculty"):
             flash("Choose Student or Faculty sign-in.", "error")
-            return render_template("auth/login.html"), 400
+            return render_template("auth/login.html", selected_role=selected_role), 400
         if not email or not password:
             flash("Enter your email address and password.", "error")
             return render_template("auth/login.html"), 400
@@ -114,17 +117,17 @@ def login():
             cur.close()
         except Error:
             flash("Campus account service is unavailable. Please try again.", "error")
-            return render_template("auth/login.html"), 503
+            return render_template("auth/login.html", selected_role=selected_role), 503
         if not row or not row["is_active"] or not CampusUser.verify_password(password, row["password_hash"]):
             flash("The email or password is incorrect.", "error")
-            return render_template("auth/login.html"), 401
+            return render_template("auth/login.html", selected_role=selected_role), 401
         if row["role"] != expected_role:
             flash(f"This account is registered as {row['role']}. Select the matching sign-in option.", "error")
-            return render_template("auth/login.html"), 403
+            return render_template("auth/login.html", selected_role=selected_role), 403
         login_user(CampusUser(row["user_id"], row["full_name"], row["email"], row["role"], row["is_active"]),
                    remember=request.form.get("remember") == "on")
         return redirect(url_for("auth.dashboard"))
-    return render_template("auth/login.html")
+    return render_template("auth/login.html", selected_role=selected_role)
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
