@@ -279,11 +279,11 @@ body { background:#fff; color:#252720; }
 /* Separate Student and Faculty portal sign-in */
 .portal-auth{background:linear-gradient(135deg,#f7f6ef 0%,#fff 62%)}
 .portal-card{border-color:#e8e5dc;box-shadow:0 18px 55px rgba(40,38,25,.07)}
-.portal-choice-grid{display:grid;gap:11px;margin:26px 0 22px}
+.portal-choice-grid{display:grid;grid-template-columns:1fr;gap:11px;margin:26px 0 22px}
 .portal-choice{min-height:77px;padding:13px 14px;display:flex;align-items:center;gap:13px;border:1px solid #e8e5dc;border-radius:4px;background:#fff;color:#252720;transition:border-color .15s,transform .15s}
 .portal-choice:hover{border-color:#d4b000;transform:translateY(-1px)}
 .portal-choice-icon{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:4px;background:#f2c500;color:#252720;font:800 15px Manrope,sans-serif}
-.portal-choice-icon.faculty-icon{background:#252720;color:#f2c500}
+.portal-choice-icon.faculty-icon{background:#252720;color:#f2c500}.portal-choice-icon.admin-icon{background:#e8e5dc;color:#252720}
 .portal-choice>span:nth-child(2){flex:1;min-width:0}
 .portal-choice strong,.portal-choice small{display:block}
 .portal-choice strong{font-size:12px;font-weight:800}
