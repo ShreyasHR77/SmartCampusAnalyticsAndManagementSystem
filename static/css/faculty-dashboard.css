@@ -76,3 +76,43 @@
 .faculty-flashes{margin-bottom:14px}.faculty-flash{padding:10px 12px;border:1px solid #e5dfc7;background:#fff9dc;color:#65551a;font-size:10px;border-radius:3px}
 @media(max-width:1150px){.faculty-app{grid-template-columns:205px minmax(0,1fr)}.faculty-subject-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.faculty-app{display:block}.faculty-sidebar{position:relative;height:auto;padding:12px 15px}.faculty-side-label,.faculty-side-bottom{display:none}.faculty-nav{display:flex;gap:5px;margin-top:12px;overflow:auto}.faculty-nav a{height:34px;padding:0 9px;white-space:nowrap;font-size:10px}.faculty-topbar{height:50px;padding:0 15px;font-size:8px}.faculty-content{padding:23px 14px 18px}.faculty-welcome h1{font-size:26px}.faculty-stats{gap:7px}.faculty-stat{min-height:100px;padding:12px 10px}.faculty-stat strong{font-size:24px}.faculty-stat small{font-size:7px}.faculty-stat span{font-size:8px}.faculty-bottom-grid{grid-template-columns:1fr}.faculty-footer{flex-direction:column}.faculty-welcome-tag{min-width:85px;padding:9px}.attendance-meta{grid-template-columns:1fr}}
+
+/* Role-specific faculty workspace additions */
+.faculty-app .faculty-summary{margin-bottom:16px}
+.faculty-app .faculty-day{font-size:25px!important}
+.faculty-subject{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid #f0eee8}
+.faculty-subject:last-child{border-bottom:0}
+.subject-initial{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:4px;background:#fff5c2;color:#7d6800;font:800 13px Manrope,sans-serif}
+.subject-main{flex:1;min-width:0}.subject-main strong,.subject-main span{display:block}
+.subject-main strong{font-size:11px;color:#2b2d26}.subject-main span{margin-top:4px;color:#89897e;font-size:9px}
+.faculty-subject>b{color:#2d2e27;font-size:12px;white-space:nowrap}.faculty-subject>b small{font-size:9px;color:#96958a;font-weight:500}
+.subject-meter{height:4px;max-width:210px;margin-top:8px;background:#efeee7;border-radius:5px;overflow:hidden}.subject-meter i{display:block;height:100%;background:#d8b400;border-radius:5px}
+.faculty-activity{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0eee8}
+.faculty-activity>span{width:42px;padding:7px 4px;background:#fff7d1;color:#66550b;text-align:center;font-size:10px;font-weight:800;border-radius:3px}
+.faculty-activity>div{flex:1}.faculty-activity strong,.faculty-activity small{display:block}.faculty-activity strong{font-size:10px}.faculty-activity small{margin-top:4px;color:#89897e;font-size:9px}
+.faculty-activity>b{font-size:9px;color:#858579;white-space:nowrap}
+.faculty-action-panel{margin:14px 0}.panel-intro{margin:-5px 0 15px;color:#77786e;font-size:10px;line-height:1.65}
+.management-card{margin:10px 0;border:1px solid #eae7dd;border-radius:4px;background:#fff}
+.management-card summary{padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}
+.management-card summary::-webkit-details-marker{display:none}
+.management-card summary>span strong,.management-card summary>span small{display:block}
+.management-card summary>span strong{font-size:11px;color:#292b25}.management-card summary>span small{margin-top:4px;color:#89897e;font-size:9px}
+.management-card summary>b{color:#887000;font-size:9px;white-space:nowrap}
+.management-form{padding:14px;border-top:1px solid #eeeae0;background:#fcfbf7}
+.management-meta{display:grid;grid-template-columns:180px minmax(180px,1fr);gap:12px;margin-bottom:13px}
+.management-meta label{display:grid;gap:6px;color:#67685f;font-size:9px;font-weight:700}
+.management-meta input,.roster-table select,.marks-entry input{min-width:0;padding:9px;border:1px solid #e3e0d6;border-radius:3px;background:#fff;color:#303129;font:10px "DM Sans",sans-serif}
+.roster-table-wrap{overflow-x:auto}.roster-table{width:100%;border-collapse:collapse}
+.roster-table th{padding:9px 7px;text-align:left;border-bottom:1px solid #e9e6dc;color:#969589;font-size:8px;letter-spacing:.7px}
+.roster-table td{padding:8px 7px;border-bottom:1px solid #f0eee8;color:#414239;font-size:10px}
+.roster-table select{padding:6px 8px;font-size:9px}
+.management-submit{margin-top:14px;padding:10px 15px;border:0;border-radius:3px;background:#f2c500;color:#252720;font-size:10px;font-weight:800;cursor:pointer}
+.marks-subject{padding:13px 0;border-top:1px solid #eae7dd}.marks-subject h3{margin:0 0 10px;font:700 13px Manrope,sans-serif}
+.marks-subject h3 small{margin-left:7px;color:#8b8b80;font:500 9px "DM Sans",sans-serif}
+.exam-block{margin:9px 0 14px;padding:12px;border:1px solid #eeeae0;border-radius:4px;background:#fcfbf7}
+.exam-heading{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px}.exam-heading strong{font-size:10px}.exam-heading span{color:#88887d;font-size:9px}
+.marks-entry{display:grid;grid-template-columns:minmax(120px,1fr) 100px 55px;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #f0eee8}
+.marks-entry>span strong,.marks-entry>span small{display:block}.marks-entry>span strong{font-size:9px}.marks-entry>span small{margin-top:3px;color:#939287;font-size:8px}
+.marks-entry input{padding:7px}.marks-entry button{padding:8px 5px;border:0;border-radius:3px;background:#282a23;color:#f4d64d;font-size:9px;font-weight:700;cursor:pointer}
+.empty-inline{color:#89897e;font-size:10px}
+@media(max-width:650px){.management-meta{grid-template-columns:1fr}.marks-entry{grid-template-columns:minmax(100px,1fr) 75px 48px}.management-card summary{align-items:flex-start}.exam-heading{flex-direction:column;gap:4px}}
