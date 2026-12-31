@@ -1,4 +1,4 @@
-"""Smart Campus front-end interactions."""
+/* Smart Campus front-end interactions. */
 
 document.addEventListener("DOMContentLoaded", () => {
     const menuButton = document.querySelector(".menu-toggle");
