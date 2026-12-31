@@ -3,6 +3,7 @@
 from flask import Flask
 
 from app.config import Config
+from app.db import close_db_connection
 from app.routes.main import main_bp
 
 
@@ -17,5 +18,6 @@ def create_app(config_class=Config):
     app.config.from_object(config_class)
 
     app.register_blueprint(main_bp)
+    app.teardown_appcontext(close_db_connection)
 
     return app
