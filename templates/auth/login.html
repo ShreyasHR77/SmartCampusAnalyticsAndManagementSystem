@@ -27,7 +27,7 @@
 <button class="button auth-submit" type="submit">Sign in to {{ selected_role }} portal <span aria-hidden="true">→</span></button>
 </form>
 <a class="button auth-submit google-submit" href="{{ url_for('auth.google_login', role=selected_role) }}">Continue with Google</a>
-<div class="auth-footnote">New to Smart Campus? <a href="{{ url_for('auth.register', role=selected_role or 'student') }}">Create a student or faculty account.</a></div>
+<div class="auth-footnote">New to Smart Campus? <a href="{{ url_for('auth.register', role='student') }}">Create a student or faculty account.</a></div>
 {% endif %}
 <a class="auth-back" href="{{ url_for('main.home') }}">← Back to Smart Campus</a>
 </section>
