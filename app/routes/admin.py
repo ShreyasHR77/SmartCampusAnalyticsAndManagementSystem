@@ -83,16 +83,12 @@ def dashboard():
                     sid = request.form.get("student_id", type=int)
                     cur.execute("UPDATE users u JOIN students s ON s.user_id=u.user_id SET u.full_name=%s,u.email=%s,s.course_id=%s,s.roll_number=%s,s.admission_year=%s,s.semester=%s,s.phone=%s WHERE s.student_id=%s",
                                 (_clean(request.form.get("full_name")), _clean(request.form.get("email"),150).lower(), request.form.get("course_id",type=int), _clean(request.form.get("roll_number"),30), request.form.get("admission_year",type=int), request.form.get("semester",type=int), _clean(request.form.get("phone"),20) or None, sid))
-                    if cur.rowcount == 0:
-                        raise ValueError("Student was not found or no details changed.")
                     conn.commit()
                     flash("Student details updated.", "success")
                 elif action == "update_faculty":
                     fid = request.form.get("faculty_id", type=int)
                     cur.execute("UPDATE users u JOIN faculty f ON f.user_id=u.user_id SET u.full_name=%s,u.email=%s,f.department_id=%s,f.employee_code=%s,f.designation=%s,f.phone=%s WHERE f.faculty_id=%s",
                                 (_clean(request.form.get("full_name")), _clean(request.form.get("email"),150).lower(), request.form.get("department_id",type=int), _clean(request.form.get("employee_code"),30), _clean(request.form.get("designation"),80), _clean(request.form.get("phone"),20) or None, fid))
-                    if cur.rowcount == 0:
-                        raise ValueError("Faculty member was not found or no details changed.")
                     conn.commit()
                     flash("Faculty details updated.", "success")
                 elif action in ("deactivate_user", "activate_user"):
