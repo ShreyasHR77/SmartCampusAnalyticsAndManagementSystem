@@ -41,7 +41,7 @@
 {% for student in subject.students %}
 <form method="post" action="{{ url_for('faculty.save_marks') }}" class="marks-entry-form">
 <input type="hidden" name="exam_subject_id" value="{{ exam.exam_subject_id }}"><input type="hidden" name="student_id" value="{{ student.student_id }}">
-<span>{{ student.full_name }}<small>{{ student.roll_number }}</small></span><input type="number" name="marks" min="0" max="{{ exam.max_marks }}" step="0.5" placeholder=" / {{ exam.max_marks }}" required aria-label="Marks for {{ student.full_name }}"><button type="submit" title="Save marks" aria-label="Save marks for {{ student.full_name }}">Save</button>
+<span>{{ student.full_name }}<small>{{ student.roll_number }}{% if exam.results.get(student.student_id) %} · Current: {{ exam.results.get(student.student_id).marks_obtained }} ({{ exam.results.get(student.student_id).grade }}){% endif %}</small></span><input type="number" name="marks" min="0" max="{{ exam.max_marks }}" step="0.5" value="{{ exam.results.get(student.student_id, {}).get('marks_obtained', '') }}" placeholder=" / {{ exam.max_marks }}" required aria-label="Marks for {{ student.full_name }}"><button type="submit" title="Save marks" aria-label="Save marks for {{ student.full_name }}">Save</button>
 </form>
 {% endfor %}</div>
 {% endfor %}
