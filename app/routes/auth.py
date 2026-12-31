@@ -123,6 +123,9 @@ def register():
     cur.execute("SELECT department_id, department_name, department_code FROM departments ORDER BY department_name")
     departments = cur.fetchall()
     cur.close()
+    # The dropdown SELECT queries start an implicit transaction because the
+    # connection uses autocommit=False. Finish it before starting registration.
+    conn.commit()
     if request.method == "POST":
         name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip().lower()
