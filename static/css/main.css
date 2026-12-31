@@ -231,3 +231,47 @@ a { color: inherit; text-decoration: none; }
     color:var(--ink);
     font:13px var(--font-body);
 }
+
+
+/* Unified campus palette: warm ivory, charcoal and restrained marigold */
+:root {
+    --navy:#252720;
+    --navy-deep:#1d1f19;
+    --blue:#a88700;
+    --blue-soft:#fff7cc;
+    --ink:#252720;
+    --muted:#77796f;
+    --line:#e8e5dc;
+    --paper:#fff;
+    --canvas:#f6f5f0;
+}
+body { background:#fff; color:#252720; }
+.site-header { border-bottom-color:#e8e5dc; }
+.brand-mark { background:#f2c500; color:#252720; }
+.brand-name > span { color:#b18f00; }
+.main-nav a:hover,.sign-in-link:hover { color:#9a7c00; }
+.button { border-color:#e0b900; background:#f2c500; color:#252720; }
+.button:hover { border-color:#d4ad00; background:#e6bb00; }
+.eyebrow,.text-link { color:#76620a; }
+.eyebrow-dot { background:#e0b600; box-shadow:0 0 0 4px #fff6cc; }
+.hero { background:linear-gradient(115deg,#fff 0%,#fff 53%,#f7f6ef 53%,#f7f6ef 100%); }
+.hero h1 span,.section-intro h2 span { color:#b39100; }
+.dashboard-rail { background:#252720; }
+.rail-icon.active { background:#4a472f; color:#f2c500; }
+.metric-card em { color:#a88700; }
+.chart-bars i { background:#d8c46c; }
+.chart-bars i:nth-child(2n) { background:#a88700; }
+.capability-icon { border-color:#eee5bd; color:#8c7200; }
+.card-arrow { color:#9a7c00; }
+.closing-band { background:#252720; }
+.closing-band .eyebrow { color:#e8d57a; }
+.signin-anchor { background:#f7f6ef; }
+.auth-shell { background:linear-gradient(135deg,#f7f6ef 0%,#fff 58%); }
+.auth-card { border-color:#e8e5dc; box-shadow:0 18px 55px rgba(40,38,25,.07); }
+.auth-card h1,.workspace h1 { color:#252720; }
+.auth-form input:focus,.auth-form select:focus { border-color:#c5a000; box-shadow:0 0 0 3px #fff7cc; }
+.form-options a,.auth-back { color:#8c7200; }
+.registration-fields { border-color:#eee8d2; background:#fcfbf6; }
+.registration-fields h2 { color:#252720; }
+.form-alert { border-color:#eadfbd; background:#fffaf0; color:#785f12; }
+.workspace { background:#f7f6ef; }
