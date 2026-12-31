@@ -275,3 +275,24 @@ body { background:#fff; color:#252720; }
 .registration-fields h2 { color:#252720; }
 .form-alert { border-color:#eadfbd; background:#fffaf0; color:#785f12; }
 .workspace { background:#f7f6ef; }
+
+/* Separate Student and Faculty portal sign-in */
+.portal-auth{background:linear-gradient(135deg,#f7f6ef 0%,#fff 62%)}
+.portal-card{border-color:#e8e5dc;box-shadow:0 18px 55px rgba(40,38,25,.07)}
+.portal-choice-grid{display:grid;gap:11px;margin:26px 0 22px}
+.portal-choice{min-height:77px;padding:13px 14px;display:flex;align-items:center;gap:13px;border:1px solid #e8e5dc;border-radius:4px;background:#fff;color:#252720;transition:border-color .15s,transform .15s}
+.portal-choice:hover{border-color:#d4b000;transform:translateY(-1px)}
+.portal-choice-icon{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:4px;background:#f2c500;color:#252720;font:800 15px Manrope,sans-serif}
+.portal-choice-icon.faculty-icon{background:#252720;color:#f2c500}
+.portal-choice>span:nth-child(2){flex:1;min-width:0}
+.portal-choice strong,.portal-choice small{display:block}
+.portal-choice strong{font-size:12px;font-weight:800}
+.portal-choice small{margin-top:5px;color:#858579;font-size:9px}
+.portal-choice>b{color:#9a8000;font-size:17px}
+.portal-heading{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.portal-back{color:#82700f;font-size:10px;font-weight:700}
+.portal-role-tag{padding:5px 8px;border-radius:2px;background:#fff5c2;color:#77620a;font-size:8px;font-weight:800;letter-spacing:.8px}
+.google-submit{margin-top:9px!important;background:#252720!important;border-color:#252720!important;color:#fff!important}
+.google-submit:hover{background:#3a3c33!important}
+.portal-card .auth-footnote a{color:#8b7200;font-weight:700}
+@media(max-width:600px){.portal-choice{min-height:70px;padding:11px}.portal-choice small{font-size:8px}}
