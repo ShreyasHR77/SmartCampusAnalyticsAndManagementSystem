@@ -297,6 +297,7 @@ def dashboard():
         "announcements": [],
         "notifications": [],
         "today_name": date.today().strftime("%A"),
+        "now": datetime.now(),
     }
 
     if current_user.role == "student":
