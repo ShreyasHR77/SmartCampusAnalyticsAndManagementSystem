@@ -182,15 +182,18 @@ def register():
             code = f"{secrets.randbelow(1000000):06d}"
             cur.execute("INSERT INTO email_otps (user_id,otp_code,expires_at,is_verified) VALUES (%s,%s,%s,FALSE)",
                         (user_id, _digest(code), datetime.now() + timedelta(minutes=10)))
-            _send_code(email, name, code)
+            # Commit database changes before contacting Brevo. Network calls must
+            # never hold MySQL row locks open.
             conn.commit()
             session["pending_verification_email"] = email
             session["otp_attempts"] = 0
+            try:
+                _send_code(email, name, code)
+                flash("Your account was created. Check your inbox for the verification code.", "success")
+            except requests.RequestException:
+                current_app.logger.exception("Brevo OTP delivery failed after account creation")
+                flash("Your account is saved but the email could not be sent. Check your internet connection and use Resend code below.", "error")
             return redirect(url_for("auth.verify_otp"))
-        except requests.RequestException:
-            conn.rollback()
-            current_app.logger.exception("Brevo OTP delivery failed")
-            flash("Verification email could not be sent. Please try again later.", "error")
         except RuntimeError:
             conn.rollback()
             flash("Email verification is not configured. Ask the project administrator to configure Brevo.", "error")
@@ -201,6 +204,40 @@ def register():
         finally:
             cur.close()
     return render_template("auth/register.html", courses=courses, departments=departments)
+
+
+@auth_bp.post("/resend-otp")
+def resend_otp():
+    email = session.get("pending_verification_email")
+    if not email:
+        flash("Start registration before requesting a verification code.", "error")
+        return redirect(url_for("auth.register"))
+    conn = get_db_connection()
+    cur = conn.cursor(dictionary=True)
+    try:
+        cur.execute("SELECT user_id, full_name FROM users WHERE email=%s AND is_active=FALSE LIMIT 1", (email,))
+        user = cur.fetchone()
+        if not user:
+            flash("No pending account was found. Please register again.", "error")
+            return redirect(url_for("auth.register"))
+        code = f"{secrets.randbelow(1000000):06d}"
+        cur.execute("INSERT INTO email_otps (user_id,otp_code,expires_at,is_verified) VALUES (%s,%s,%s,FALSE)",
+                    (user["user_id"], _digest(code), datetime.now() + timedelta(minutes=10)))
+        conn.commit()
+        _send_code(email, user["full_name"], code)
+        session["otp_attempts"] = 0
+        flash("A new verification code has been sent.", "success")
+    except requests.RequestException:
+        conn.rollback()
+        current_app.logger.exception("Brevo resend failed")
+        flash("Brevo could not send the email. Check your internet connection and try again.", "error")
+    except (Error, RuntimeError):
+        conn.rollback()
+        current_app.logger.exception("OTP resend operation failed")
+        flash("Could not resend the verification code. Please try again.", "error")
+    finally:
+        cur.close()
+    return redirect(url_for("auth.verify_otp"))
 
 
 @auth_bp.route("/verify", methods=["GET", "POST"])
