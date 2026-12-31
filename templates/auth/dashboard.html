@@ -48,6 +48,6 @@
 {% if data.notifications %}<div class="notification-list">{% for item in data.notifications %}<article class="notification-item"><span class="notification-dot {% if item.is_read %}read{% endif %}"></span><div><strong>{{ item.title }}</strong><p>{{ item.message }}</p><small>{{ item.created_at.strftime('%d %b, %I:%M %p') if item.created_at else '' }}</small></div></article>{% endfor %}</div>
 {% else %}<div class="empty-state compact"><strong>You're all caught up</strong><p>There are no notifications to show.</p></div>{% endif %}</section>
 </div>
-<footer class="student-footer"><span>SMART CAMPUS <b>·</b> STUDENT PORTAL</span><span>Academic information is updated by your institution.</span></footer>
+<footer class="student-footer"><span>SMART CAMPUS <b>·</b> STUDENT PORTAL</span><span>View-only portal. Attendance and marks are maintained by authorized faculty.</span></footer>
 </div></main></div>
 {% endblock %}
