@@ -285,7 +285,118 @@ def verify_otp():
 @auth_bp.get("/dashboard")
 @login_required
 def dashboard():
-    return render_template("auth/dashboard.html")
+    """Render the signed-in student's live academic overview."""
+    from datetime import date
+
+    dashboard_data = {
+        "profile": None,
+        "attendance": {"total": 0, "attended": 0, "percentage": None},
+        "performance": {"count": 0, "average": None},
+        "recent_results": [],
+        "timetable": [],
+        "announcements": [],
+        "notifications": [],
+        "today_name": date.today().strftime("%A"),
+    }
+
+    if current_user.role == "student":
+        conn = get_db_connection()
+        cur = conn.cursor(dictionary=True)
+        try:
+            cur.execute(
+                """SELECT s.student_id, s.roll_number, s.semester, s.admission_year,
+                          c.course_name, c.course_code, d.department_name
+                   FROM students s
+                   JOIN courses c ON c.course_id=s.course_id
+                   JOIN departments d ON d.department_id=c.department_id
+                   WHERE s.user_id=%s LIMIT 1""",
+                (current_user.id,),
+            )
+            profile = cur.fetchone()
+            dashboard_data["profile"] = profile
+
+            if profile:
+                student_id = profile["student_id"]
+                cur.execute(
+                    """SELECT COUNT(ar.attendance_id) AS total,
+                              COALESCE(SUM(ar.status IN ('present','late')),0) AS attended,
+                              ROUND(100.0 * SUM(ar.status IN ('present','late')) /
+                                    NULLIF(COUNT(ar.attendance_id),0),1) AS percentage
+                       FROM attendance_records ar
+                       WHERE ar.student_id=%s""",
+                    (student_id,),
+                )
+                dashboard_data["attendance"] = cur.fetchone()
+
+                cur.execute(
+                    """SELECT COUNT(*) AS count,
+                              ROUND(AVG(100.0 * er.marks_obtained / NULLIF(es.max_marks,0)),1) AS average
+                       FROM exam_results er
+                       JOIN exam_subjects es ON es.exam_subject_id=er.exam_subject_id
+                       WHERE er.student_id=%s""",
+                    (student_id,),
+                )
+                dashboard_data["performance"] = cur.fetchone()
+
+                cur.execute(
+                    """SELECT sub.subject_name, sub.subject_code, e.exam_name,
+                              er.marks_obtained, es.max_marks, er.grade, er.published_at
+                       FROM exam_results er
+                       JOIN exam_subjects es ON es.exam_subject_id=er.exam_subject_id
+                       JOIN examinations e ON e.exam_id=es.exam_id
+                       JOIN subjects sub ON sub.subject_id=es.subject_id
+                       WHERE er.student_id=%s
+                       ORDER BY er.published_at DESC, es.exam_date DESC
+                       LIMIT 5""",
+                    (student_id,),
+                )
+                dashboard_data["recent_results"] = cur.fetchall()
+
+                cur.execute(
+                    """SELECT tt.day_of_week, tt.start_time, tt.end_time,
+                              sub.subject_name, sub.subject_code,
+                              CONCAT(fu.full_name) AS faculty_name,
+                              cl.room_number, cl.building
+                       FROM timetable tt
+                       JOIN subjects sub ON sub.subject_id=tt.subject_id
+                       JOIN faculty f ON f.faculty_id=tt.faculty_id
+                       JOIN users fu ON fu.user_id=f.user_id
+                       JOIN classrooms cl ON cl.classroom_id=tt.classroom_id
+                       WHERE tt.course_id=%s AND tt.semester=%s
+                       ORDER BY FIELD(tt.day_of_week,'Monday','Tuesday','Wednesday',
+                                      'Thursday','Friday','Saturday'), tt.start_time
+                       LIMIT 12""",
+                    (profile["course_code"] and cur.execute(
+                        "SELECT course_id FROM students WHERE student_id=%s", (student_id,)
+                    ) or None, profile["semester"]),
+                )
+                dashboard_data["timetable"] = cur.fetchall()
+
+            cur.execute(
+                """SELECT title, message, audience, published_at
+                   FROM announcements
+                   WHERE audience IN ('all','students')
+                     AND (expires_at IS NULL OR expires_at >= NOW())
+                   ORDER BY published_at DESC LIMIT 4"""
+            )
+            dashboard_data["announcements"] = cur.fetchall()
+
+            cur.execute(
+                """SELECT title, message, is_read, created_at
+                   FROM notifications WHERE user_id=%s
+                   ORDER BY created_at DESC LIMIT 5""",
+                (current_user.id,),
+            )
+            dashboard_data["notifications"] = cur.fetchall()
+            conn.commit()
+        except Error:
+            conn.rollback()
+            current_app.logger.exception("Student dashboard data could not be loaded")
+            flash("Some campus information could not be loaded. Please refresh in a moment.", "error")
+        finally:
+            cur.close()
+
+    return render_template("auth/dashboard.html", data=dashboard_data)
 
 
 @auth_bp.post("/logout")
