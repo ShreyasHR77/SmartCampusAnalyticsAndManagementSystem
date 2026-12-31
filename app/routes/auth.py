@@ -169,7 +169,7 @@ def register():
             if cur.fetchone():
                 conn.rollback()
                 flash("This email is already registered.", "error")
-                return render_template("auth/register.html", courses=courses, departments=departments), 409
+                return render_template("auth/register.html", courses=courses, departments=departments, selected_role=selected_role), 409
             if role == "student":
                 course_id = request.form.get("course_id", type=int)
                 roll = request.form.get("roll_number", "").strip()
@@ -180,7 +180,7 @@ def register():
                 if not course or not roll or len(roll) > 30 or not year or not 2000 <= year <= datetime.now().year + 1 or not semester or not 1 <= semester <= 12:
                     conn.rollback()
                     flash("Enter valid course, roll number, admission year and semester.", "error")
-                    return render_template("auth/register.html", courses=courses, departments=departments), 400
+                    return render_template("auth/register.html", courses=courses, departments=departments, selected_role=selected_role), 400
                 department_id = course["department_id"]
             else:
                 department_id = request.form.get("department_id", type=int)
@@ -190,7 +190,7 @@ def register():
                 if not cur.fetchone() or not employee or len(employee) > 30 or not designation or len(designation) > 80:
                     conn.rollback()
                     flash("Enter valid department, employee code and designation.", "error")
-                    return render_template("auth/register.html", courses=courses, departments=departments), 400
+                    return render_template("auth/register.html", courses=courses, departments=departments, selected_role=selected_role), 400
             password_hash = bcrypt.generate_password_hash(password).decode("utf-8")
             cur.execute("INSERT INTO users (department_id,full_name,email,password_hash,role,is_active) VALUES (%s,%s,%s,%s,%s,FALSE)",
                         (department_id, name, email, password_hash, role))
@@ -225,7 +225,7 @@ def register():
             flash("Account could not be created. Check the details and ensure roll or employee code is unique.", "error")
         finally:
             cur.close()
-    return render_template("auth/register.html", courses=courses, departments=departments)
+    return render_template("auth/register.html", courses=courses, departments=departments, selected_role=selected_role)
 
 
 @auth_bp.post("/resend-otp")
