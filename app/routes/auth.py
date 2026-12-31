@@ -322,6 +322,7 @@ def dashboard():
         "attendance": {"total": 0, "attended": 0, "percentage": None},
         "performance": {"count": 0, "average": None},
         "recent_results": [],
+        "subjects": [],
         "timetable": [],
         "announcements": [],
         "notifications": [],
@@ -347,6 +348,11 @@ def dashboard():
 
             if profile:
                 student_id = profile["student_id"]
+                cur.execute(
+                    "SELECT subject_id,subject_name,subject_code,credits FROM subjects WHERE course_id=%s AND semester=%s ORDER BY subject_name",
+                    (profile["course_id"], profile["semester"]),
+                )
+                dashboard_data["subjects"] = cur.fetchall()
                 cur.execute(
                     """SELECT COUNT(ar.attendance_id) AS total,
                               COALESCE(SUM(ar.status IN ('present','late')),0) AS attended,
