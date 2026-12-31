@@ -23,7 +23,8 @@
             <button class="button auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
         </form>
         <a class="button auth-submit" href="{{ url_for('auth.google_login') }}">Continue with Google</a>
-        <div class="auth-footnote">Access is provided by your campus administrator. New to Smart Campus? Create a student or faculty account.</div>
+        <a class="button auth-submit" href="{{ url_for('auth.register') }}">Create Student / Faculty Account</a>
+        <div class="auth-footnote">New to Smart Campus? Register here to create your account and verify your email.</div>
         <a class="auth-back" href="{{ url_for('main.home') }}">← Back to Smart Campus</a>
     </section>
     <p class="auth-copyright">© 2026 Smart Campus Analytics &amp; Management System</p>
