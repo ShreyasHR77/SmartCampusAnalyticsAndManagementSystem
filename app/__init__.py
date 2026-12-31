@@ -8,6 +8,7 @@ from app.config import Config
 from app.db import close_db_connection, get_db_connection
 from app.oauth import init_oauth
 from app.routes.auth import auth_bp
+from app.routes.faculty import faculty_bp
 from app.routes.main import main_bp
 
 login_manager = LoginManager()
@@ -48,6 +49,7 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(faculty_bp)
     app.teardown_appcontext(close_db_connection)
 
     return app
