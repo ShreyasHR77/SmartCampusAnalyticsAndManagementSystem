@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Create account | Smart Campus{% endblock %}
+{% block content %}
+<main class="auth-shell"><a class="brand auth-brand" href="{{ url_for('main.home') }}"><span class="brand-mark">SC</span><span class="brand-name">smartcampus<span>.</span></span></a>
+<section class="auth-card auth-card-wide"><span class="eyebrow">CAMPUS ACCOUNT</span><h1>Create your account.</h1>
+<p class="auth-subtitle">Register as a student or faculty member. Email verification is required.</p>
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="form-alert {{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endwith %}
+<form method="post" class="auth-form" id="registration-form">
+<label>Account type</label><select id="role" name="role" required><option value="">Choose account type</option><option value="student">Student</option><option value="faculty">Faculty</option></select>
+<label>Full name</label><input name="full_name" maxlength="100" required>
+<label>Email address</label><input name="email" type="email" maxlength="150" required>
+<label>Password (at least 10 characters)</label><input name="password" type="password" minlength="10" required>
+<label>Phone (optional)</label><input name="phone" type="tel" maxlength="20">
+<div id="student-fields" class="registration-fields" hidden><h2>Student details</h2>
+<label>Course</label><select name="course_id"><option value="">Choose course</option>{% for c in courses %}<option value="{{ c.course_id }}">{{ c.course_name }} ({{ c.course_code }})</option>{% endfor %}</select>
+<label>Roll number</label><input name="roll_number" maxlength="30">
+<label>Admission year</label><input name="admission_year" type="number" min="2000" max="2100">
+<label>Semester</label><select name="semester"><option value="">Choose semester</option>{% for n in range(1,13) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select>
+<label>Date of birth (optional)</label><input name="date_of_birth" type="date"></div>
+<div id="faculty-fields" class="registration-fields" hidden><h2>Faculty details</h2>
+<label>Department</label><select name="department_id"><option value="">Choose department</option>{% for d in departments %}<option value="{{ d.department_id }}">{{ d.department_name }} ({{ d.department_code }})</option>{% endfor %}</select>
+<label>Employee code</label><input name="employee_code" maxlength="30">
+<label>Designation</label><input name="designation" maxlength="80">
+<label>Date of joining (optional)</label><input name="date_of_joining" type="date"></div>
+<button class="button auth-submit" type="submit">Create account →</button></form>
+<p class="auth-footnote">Administrator accounts are created separately and cannot self-register.</p><a class="auth-back" href="{{ url_for('auth.login') }}">Already registered? Sign in</a></section></main>
+<script>
+(() => {const role=document.getElementById('role'),s=document.getElementById('student-fields'),f=document.getElementById('faculty-fields');
+function update(){const a=role.value==='student',b=role.value==='faculty';s.hidden=!a;f.hidden=!b;
+s.querySelectorAll('input,select').forEach(x=>{x.disabled=!a;x.required=a&&['course_id','roll_number','admission_year','semester'].includes(x.name)});
+f.querySelectorAll('input,select').forEach(x=>{x.disabled=!b;x.required=b&&['department_id','employee_code','designation'].includes(x.name)});}
+role.addEventListener('change',update);update();})();
+</script>
+{% endblock %}
