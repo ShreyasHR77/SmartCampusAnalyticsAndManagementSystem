@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Sign in | Smart Campus{% endblock %}
+{% block content %}
+<main class="auth-shell">
+    <a class="brand auth-brand" href="{{ url_for('main.home') }}"><span class="brand-mark">SC</span><span class="brand-name">smartcampus<span>.</span></span></a>
+    <section class="auth-card">
+        <span class="eyebrow">CAMPUS ACCESS</span>
+        <h1>Welcome back.</h1>
+        <p class="auth-subtitle">Sign in with your registered campus account.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="form-alert {{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        <form method="post" action="{{ url_for('auth.login') }}" class="auth-form">
+            <label for="email">Campus email</label>
+            <input id="email" name="email" type="email" autocomplete="username" placeholder="you@campus.edu" required>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <div class="form-options"><label class="remember"><input type="checkbox" name="remember"> Remember me</label><a href="#" aria-disabled="true">Forgot password?</a></div>
+            <button class="button auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="auth-footnote">Access is provided by your campus administrator. Public account registration will be enabled with verified campus details.</div>
+        <a class="auth-back" href="{{ url_for('main.home') }}">← Back to Smart Campus</a>
+    </section>
+    <p class="auth-copyright">© 2026 Smart Campus Analytics &amp; Management System</p>
+</main>
+{% endblock %}
