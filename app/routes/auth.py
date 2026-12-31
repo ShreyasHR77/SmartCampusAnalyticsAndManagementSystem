@@ -105,7 +105,8 @@ def login():
         expected_role = request.form.get("role", selected_role or "student")
         if expected_role not in ("student", "faculty"):
             flash("Choose Student or Faculty sign-in.", "error")
-            return render_template("auth/login.html", selected_role=selected_role), 400
+            return render_template("auth/login.html", selected_role=None), 400
+        selected_role = expected_role
         if not email or not password:
             flash("Enter your email address and password.", "error")
             return render_template("auth/login.html", selected_role=selected_role), 400
@@ -160,7 +161,7 @@ def register():
             email = validate_email(email, check_deliverability=False).normalized
         except EmailNotValidError:
             flash("Enter a valid email address.", "error")
-            return render_template("auth/register.html", courses=courses, departments=departments), 400
+            return render_template("auth/register.html", courses=courses, departments=departments, selected_role=selected_role), 400
         cur = conn.cursor(dictionary=True)
         try:
             conn.start_transaction()
