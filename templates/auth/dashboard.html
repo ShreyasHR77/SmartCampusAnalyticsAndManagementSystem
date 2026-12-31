@@ -1,16 +1,53 @@
 {% extends "base.html" %}
-{% block title %}Campus workspace | Smart Campus{% endblock %}
+{% block title %}Student overview | Smart Campus{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/student-dashboard.css') }}">{% endblock %}
 {% block content %}
-<header class="site-header">
-    <a class="brand" href="{{ url_for('main.home') }}"><span class="brand-mark">SC</span><span class="brand-name">smartcampus<span>.</span></span></a>
-    <div class="header-actions" style="display:flex">
-        <span class="sign-in-link">{{ current_user.full_name }} · {{ current_user.role|title }}</span>
-        <form method="post" action="{{ url_for('auth.logout') }}"><button class="button button-small" type="submit">Sign out</button></form>
-    </div>
-</header>
-<main class="workspace">
-    <span class="eyebrow">CAMPUS WORKSPACE</span>
-    <h1>Welcome, {{ current_user.full_name }}.</h1>
-    <p>Your {{ current_user.role }} workspace is being prepared. Your account is signed in securely.</p>
-</main>
+<div class="student-app">
+<aside class="student-sidebar">
+<a class="student-brand" href="{{ url_for('main.home') }}"><span class="student-brand-mark">SC</span><span>smartcampus<span class="brand-period">.</span></span></a>
+<div class="sidebar-caption">STUDENT PORTAL</div>
+<nav class="student-nav" aria-label="Student navigation">
+<a class="is-current" href="#overview"><span class="nav-symbol">▦</span>Overview</a>
+<a href="#attendance"><span class="nav-symbol">◷</span>Attendance</a>
+<a href="#results"><span class="nav-symbol">▤</span>Exam results</a>
+<a href="#timetable"><span class="nav-symbol">▦</span>Timetable</a>
+<a href="#announcements"><span class="nav-symbol">◉</span>Announcements</a>
+<a href="#notifications"><span class="nav-symbol">♧</span>Notifications</a>
+</nav>
+<div class="sidebar-bottom">
+<div class="sidebar-user"><span class="user-initial">{{ current_user.full_name[:1]|upper }}</span><span><strong>{{ current_user.full_name }}</strong><small>Student account</small></span></div>
+<form method="post" action="{{ url_for('auth.logout') }}"><button class="sidebar-signout" type="submit">Sign out <span>↗</span></button></form>
+</div>
+</aside>
+<main class="student-main" id="overview">
+<header class="student-topbar"><div><span class="topbar-kicker">ACADEMIC YEAR 2026–27</span><span class="topbar-divider">/</span><span class="topbar-section">Student overview</span></div><div class="topbar-date">{{ data.today_name }}, {{ data.now.strftime('%d %b %Y') }}</div></header>
+<div class="student-content">
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="dashboard-flashes">{% for category, message in messages %}<div class="dashboard-flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<section class="welcome-row"><div><div class="section-kicker">YOUR CAMPUS, AT A GLANCE</div><h1>Good to see you, {{ current_user.full_name.split()[0] }}.</h1>{% if data.profile %}<p>{{ data.profile.course_name }} <span class="meta-separator">·</span> Semester {{ data.profile.semester }} <span class="meta-separator">·</span> {{ data.profile.roll_number }}</p>{% else %}<p>Your student account is active. Academic profile details are not available yet.</p>{% endif %}</div><div class="welcome-date"><span class="date-day">{{ data.now.strftime('%d') }}</span><span>{{ data.now.strftime('%B %Y') }}</span></div></section>
+{% if data.profile %}
+<section class="summary-grid" aria-label="Academic summary">
+<article class="summary-card summary-highlight" id="attendance"><div class="summary-label">ATTENDANCE</div><div class="summary-value">{% if data.attendance.percentage is not none %}{{ data.attendance.percentage }}<small>%</small>{% else %}—{% endif %}</div><div class="summary-foot">{% if data.attendance.total %}{{ data.attendance.attended }} of {{ data.attendance.total }} classes attended{% else %}No attendance records yet{% endif %}</div>{% if data.attendance.total %}<div class="mini-progress"><span style="width:{{ data.attendance.percentage }}%"></span></div>{% endif %}</article>
+<article class="summary-card"><div class="summary-label">AVERAGE MARKS</div><div class="summary-value">{% if data.performance.average is not none %}{{ data.performance.average }}<small>%</small>{% else %}—{% endif %}</div><div class="summary-foot">{% if data.performance.count %}Across {{ data.performance.count }} published results{% else %}No results published yet{% endif %}</div></article>
+<article class="summary-card"><div class="summary-label">CURRENT SEMESTER</div><div class="summary-value">{{ '%02d'|format(data.profile.semester) }}</div><div class="summary-foot">{{ data.profile.course_code }} <span class="meta-separator">·</span> Enrolled {{ data.profile.admission_year }}</div></article>
+<article class="summary-card"><div class="summary-label">NEW NOTIFICATIONS</div><div class="summary-value">{{ data.notifications|selectattr('is_read','equalto',0)|list|length }}</div><div class="summary-foot">Updates in your student inbox</div></article>
+</section>
+{% endif %}
+<div class="dashboard-columns">
+<section class="dashboard-panel results-panel" id="results"><div class="panel-heading"><div><div class="section-kicker">ACADEMIC PERFORMANCE</div><h2>Recent exam results</h2></div><span class="panel-count">{{ data.recent_results|length }} RECORDS</span></div>
+{% if data.recent_results %}<div class="table-scroll"><table class="results-table"><thead><tr><th>SUBJECT</th><th>ASSESSMENT</th><th>MARKS</th><th>GRADE</th></tr></thead><tbody>{% for result in data.recent_results %}<tr><td><strong>{{ result.subject_name }}</strong><small>{{ result.subject_code }}</small></td><td>{{ result.exam_name }}</td><td><strong>{{ result.marks_obtained|round(1) }}</strong><span class="marks-total"> / {{ result.max_marks|round(0)|int }}</span></td><td><span class="grade-pill">{{ result.grade or '—' }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty-state"><span class="empty-icon">▤</span><strong>No results published</strong><p>Your exam results will appear here when they are released by the campus.</p></div>{% endif %}</section>
+<section class="dashboard-panel schedule-panel" id="timetable"><div class="panel-heading"><div><div class="section-kicker">YOUR WEEK</div><h2>Class timetable</h2></div><span class="panel-count">{{ data.timetable|length }} CLASSES</span></div>
+{% if data.timetable %}<div class="schedule-list">{% for item in data.timetable %}<article class="schedule-row"><div class="schedule-day">{{ item.day_of_week[:3]|upper }}<strong>{{ item.start_time|string|truncate(5, True, '') }}</strong></div><div class="schedule-details"><strong>{{ item.subject_name }}</strong><span>{{ item.faculty_name }}</span><small>{{ item.building }} · {{ item.room_number }}</small></div></article>{% endfor %}</div>
+{% else %}<div class="empty-state compact"><span class="empty-icon">▦</span><strong>Timetable not available</strong><p>Your semester schedule will show here once published.</p></div>{% endif %}</section>
+</div>
+<div class="dashboard-columns lower-columns">
+<section class="dashboard-panel" id="announcements"><div class="panel-heading"><div><div class="section-kicker">CAMPUS BULLETIN</div><h2>Announcements</h2></div><span class="panel-count">{{ data.announcements|length }} UPDATES</span></div>
+{% if data.announcements %}<div class="bulletin-list">{% for item in data.announcements %}<article class="bulletin-item"><span class="bulletin-mark"></span><div><h3>{{ item.title }}</h3><p>{{ item.message }}</p><small>{{ item.published_at.strftime('%d %b %Y') if item.published_at else 'Campus update' }}</small></div></article>{% endfor %}</div>
+{% else %}<div class="empty-state compact"><strong>No announcements yet</strong><p>New campus notices will appear here.</p></div>{% endif %}</section>
+<section class="dashboard-panel" id="notifications"><div class="panel-heading"><div><div class="section-kicker">PERSONAL UPDATES</div><h2>Notifications</h2></div><span class="panel-count">{{ data.notifications|length }} ITEMS</span></div>
+{% if data.notifications %}<div class="notification-list">{% for item in data.notifications %}<article class="notification-item"><span class="notification-dot {% if item.is_read %}read{% endif %}"></span><div><strong>{{ item.title }}</strong><p>{{ item.message }}</p><small>{{ item.created_at.strftime('%d %b, %I:%M %p') if item.created_at else '' }}</small></div></article>{% endfor %}</div>
+{% else %}<div class="empty-state compact"><strong>You're all caught up</strong><p>There are no notifications to show.</p></div>{% endif %}</section>
+</div>
+<footer class="student-footer"><span>SMART CAMPUS <b>·</b> STUDENT PORTAL</span><span>Academic information is updated by your institution.</span></footer>
+</div></main></div>
 {% endblock %}
