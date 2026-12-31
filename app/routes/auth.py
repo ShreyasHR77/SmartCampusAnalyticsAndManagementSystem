@@ -47,7 +47,8 @@ def google_login():
     if not current_app.config.get("GOOGLE_CLIENT_ID") or not current_app.config.get("GOOGLE_CLIENT_SECRET"):
         flash("Google Sign-In is not configured yet.", "error")
         return redirect(url_for("auth.login"))
-    return google.authorize_redirect(url_for("auth.google_callback", _external=True))
+    google_client = google.create_client("google")
+    return google_client.authorize_redirect(url_for("auth.google_callback", _external=True))
 
 
 @auth_bp.get("/google/callback")
@@ -55,8 +56,9 @@ def google_callback():
     if current_user.is_authenticated:
         return redirect(url_for("auth.dashboard"))
     try:
-        token = google.authorize_access_token()
-        user_info = token.get("userinfo") or google.userinfo()
+        google_client = google.create_client("google")
+        token = google_client.authorize_access_token()
+        user_info = token.get("userinfo") or google_client.userinfo()
         email = (user_info.get("email") or "").strip().lower()
         if not email or user_info.get("email_verified") is not True:
             flash("Google did not provide a verified email address.", "error")
