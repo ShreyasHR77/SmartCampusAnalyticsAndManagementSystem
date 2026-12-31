@@ -6,7 +6,7 @@
 <p class="auth-subtitle">Register as a student or faculty member. Email verification is required.</p>
 {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="form-alert {{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endwith %}
 <form method="post" class="auth-form" id="registration-form">
-<label>Account type</label><select id="role" name="role" required><option value="">Choose account type</option><option value="student">Student</option><option value="faculty">Faculty</option></select>
+<label>Account type</label><select id="role" name="role" required><option value="">Choose account type</option><option value="student" {% if selected_role == "student" %}selected{% endif %}>Student</option><option value="faculty" {% if selected_role == "faculty" %}selected{% endif %}>Faculty</option></select>
 <label>Full name</label><input name="full_name" maxlength="100" required>
 <label>Email address</label><input name="email" type="email" maxlength="150" required>
 <label>Password (at least 10 characters)</label><input name="password" type="password" minlength="10" required>
